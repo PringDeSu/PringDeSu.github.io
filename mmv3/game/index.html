@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // 在畫面出現之前先決定主題，否則深色模式會先閃一下白色。之後由 mmv3-ui 的 theme.ts 處理，規則要相同
+      try { var theme = localStorage.getItem('mmv3-game:theme') } catch {}
+      if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.bsTheme = 'dark'
+      }
+    </script>
+    <title>mmv3 game</title>
+    <script type="module" crossorigin src="./assets/index-BX6LmZP3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BXyG3BO6.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
