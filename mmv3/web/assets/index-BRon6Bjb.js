@@ -363,78 +363,994 @@ ${t}`,[b]=y.useState(()=>{let e=ON.get(v);return e?.doc===r?{json:e,fields:kN}:v
 `}return r},NF.prototype.render=function(e,t,n){let r=``,i=this.rules;for(let a=0,o=e.length;a<o;a++){let o=e[a].type;o===`inline`?r+=this.renderInline(e[a].children,t,n):i[o]===void 0?r+=this.renderToken(e,a,t,n):r+=i[o](e,a,t,n,this)}return r},PF.prototype.__find__=function(e){for(let t=0;t<this.__rules__.length;t++)if(this.__rules__[t].name===e)return t;return-1},PF.prototype.__compile__=function(){let e=this,t=[``];e.__rules__.forEach(function(e){e.enabled&&e.alt.forEach(function(e){t.indexOf(e)<0&&t.push(e)})}),e.__cache__={},t.forEach(function(t){e.__cache__[t]=[],e.__rules__.forEach(function(n){n.enabled&&(t&&n.alt.indexOf(t)<0||e.__cache__[t].push(n.fn))})})},PF.prototype.at=function(e,t,n){let r=this.__find__(e),i=n||{};if(r===-1)throw Error(`Parser rule not found: `+e);this.__rules__[r].fn=t,this.__rules__[r].alt=i.alt||[],this.__cache__=null},PF.prototype.before=function(e,t,n,r){let i=this.__find__(e),a=r||{};if(i===-1)throw Error(`Parser rule not found: `+e);this.__rules__.splice(i,0,{name:t,enabled:!0,fn:n,alt:a.alt||[]}),this.__cache__=null},PF.prototype.after=function(e,t,n,r){let i=this.__find__(e),a=r||{};if(i===-1)throw Error(`Parser rule not found: `+e);this.__rules__.splice(i+1,0,{name:t,enabled:!0,fn:n,alt:a.alt||[]}),this.__cache__=null},PF.prototype.push=function(e,t,n){let r=n||{};this.__rules__.push({name:e,enabled:!0,fn:t,alt:r.alt||[]}),this.__cache__=null},PF.prototype.enable=function(e,t){Array.isArray(e)||(e=[e]);let n=[];return e.forEach(function(e){let r=this.__find__(e);if(r<0){if(t)return;throw Error(`Rules manager: invalid rule name `+e)}this.__rules__[r].enabled=!0,n.push(e)},this),this.__cache__=null,n},PF.prototype.enableOnly=function(e,t){Array.isArray(e)||(e=[e]),this.__rules__.forEach(function(e){e.enabled=!1}),this.enable(e,t)},PF.prototype.disable=function(e,t){Array.isArray(e)||(e=[e]);let n=[];return e.forEach(function(e){let r=this.__find__(e);if(r<0){if(t)return;throw Error(`Rules manager: invalid rule name `+e)}this.__rules__[r].enabled=!1,n.push(e)},this),this.__cache__=null,n},PF.prototype.getRules=function(e){return this.__cache__===null&&this.__compile__(),this.__cache__[e]||[]},FF.prototype.attrIndex=function(e){if(!this.attrs)return-1;let t=this.attrs;for(let n=0,r=t.length;n<r;n++)if(t[n][0]===e)return n;return-1},FF.prototype.attrPush=function(e){this.attrs?this.attrs.push(e):this.attrs=[e]},FF.prototype.attrSet=function(e,t){let n=this.attrIndex(e),r=[e,t];n<0?this.attrPush(r):this.attrs[n]=r},FF.prototype.attrGet=function(e){let t=this.attrIndex(e),n=null;return t>=0&&(n=this.attrs[t][1]),n},FF.prototype.attrJoin=function(e,t){let n=this.attrIndex(e);n<0?this.attrPush([e,t]):this.attrs[n][1]=this.attrs[n][1]+` `+t},IF.prototype.Token=FF;var LF=/\r\n?|\n/g,RF=/\0/g;function zF(e){return/^<a[>\s]/i.test(e)}function eI(e){return/^<\/a\s*>/i.test(e)}var tI=/\+-|\.\.|\?\?\?\?|!!!!|,,|--/,nI=/\((c|tm|r)\)/i,rI=/\((c|tm|r)\)/gi,iI={c:`©`,r:`®`,tm:`™`};function aI(e,t){return iI[t.toLowerCase()]}function oI(e){let t=0;for(let n=e.length-1;n>=0;n--){let r=e[n];r.type===`text`&&!t&&(r.content=r.content.replace(rI,aI)),r.type===`link_open`&&r.info===`auto`&&t--,r.type===`link_close`&&r.info===`auto`&&t++}}function sI(e){let t=0;for(let n=e.length-1;n>=0;n--){let r=e[n];r.type===`text`&&!t&&tI.test(r.content)&&(r.content=r.content.replace(/\+-/g,`±`).replace(/\.{2,}/g,`…`).replace(/([?!])…/g,`$1..`).replace(/([?!]){4,}/g,`$1$1$1`).replace(/,{2,}/g,`,`).replace(/(^|[^-])---(?=[^-]|$)/gm,`$1—`).replace(/(^|\s)--(?=\s|$)/gm,`$1–`).replace(/(^|[^-\s])--(?=[^-\s]|$)/gm,`$1–`)),r.type===`link_open`&&r.info===`auto`&&t--,r.type===`link_close`&&r.info===`auto`&&t++}}var cI=/['"]/,lI=/['"]/g;function uI(e,t,n){for(;e.length>n;){let n=e.pop();n.isSingleQuote?t.single=n.prevSameQuoteIdx:t.double=n.prevSameQuoteIdx}}function dI(e,t,n,r){e[t]||(e[t]=[]),e[t].push({pos:n,ch:r})}function fI(e,t){let n,r=[],i={single:-1,double:-1},a={};for(let o=0;o<e.length;o++){let s=e[o],c=e[o].level;for(n=r.length-1;n>=0&&!(r[n].level<=c);n--);if(uI(r,i,n+1),s.type!==`text`)continue;let l=s.content,u=0,d=l.length;for(;u<d;){lI.lastIndex=u;let s=lI.exec(l);if(!s)break;let f=!0,p=!0;u=s.index+1;let m=s[0]===`'`,h=32;if(s.index-1>=0)h=l.charCodeAt(s.index-1);else for(n=o-1;n>=0&&e[n].type!==`softbreak`&&e[n].type!==`hardbreak`;n--)if(e[n].content){h=e[n].content.charCodeAt(e[n].content.length-1);break}let g=32;if(u<d)g=l.charCodeAt(u);else for(n=o+1;n<e.length&&e[n].type!==`softbreak`&&e[n].type!==`hardbreak`;n++)if(e[n].content){g=e[n].content.charCodeAt(0);break}let _=CF(h)||SF(h),v=CF(g)||SF(g),y=bF(h),b=bF(g);if(b?f=!1:v&&(y||_||(f=!1)),y?p=!1:_&&(b||v||(p=!1)),g===34&&s[0]===`"`&&h>=48&&h<=57&&(p=f=!1),f&&p&&(f=_,p=v),!f&&!p)m&&dI(a,o,s.index,`’`);else{if(p&&(n=m?i.single:i.double)>=0&&r[n].level===c){let e=r[n],c,l;m?(c=t.md.options.quotes[2],l=t.md.options.quotes[3]):(c=t.md.options.quotes[0],l=t.md.options.quotes[1]),dI(a,o,s.index,l),dI(a,e.tokenIdx,e.contentPos,c),uI(r,i,n);continue}if(f){if(r.length>=1e3)return;r.push({tokenIdx:o,contentPos:s.index,isSingleQuote:m,level:c,prevSameQuoteIdx:m?i.single:i.double}),m?i.single=r.length-1:i.double=r.length-1}else p&&m&&dI(a,o,s.index,`’`)}}}Object.keys(a).forEach(function(t){e[t].content=function(e,t){let n=``,r=0;t.sort((e,t)=>e.pos-t.pos);for(let i=0;i<t.length;i++){let a=t[i];n+=e.slice(r,a.pos)+a.ch,r=a.pos+1}return n+e.slice(r)}(e[t].content,a[t])})}var pI=[[`normalize`,function(e){let t;t=e.src.replace(LF,`
 `),t=t.replace(RF,`�`),e.src=t}],[`block`,function(e){let t;e.inlineMode?(t=new e.Token(`inline`,``,0),t.content=e.src,t.map=[0,1],t.children=[],e.tokens.push(t)):e.md.block.parse(e.src,e.md,e.env,e.tokens)}],[`inline`,function(e){let t=e.tokens;e.env?.references&&(e.env.referenceBudget=Math.max(1e5,e.src.length));for(let n=0,r=t.length;n<r;n++){let r=t[n];r.type===`inline`&&e.md.inline.parse(r.content,e.md,e.env,r.children)}}],[`linkify`,function(e){let t=e.tokens;if(e.md.options.linkify)for(let n=0,r=t.length;n<r;n++){if(t[n].type!==`inline`||!e.md.linkify.pretest(t[n].content))continue;let r=t[n].children,i=[],a=0;for(let t=r.length-1;t>=0;t--){let n=r[t];if(n.type===`link_close`)for(t--;r[t].level!==n.level&&r[t].type!==`link_open`;)t--;else if(n.type===`html_inline`&&(zF(n.content)&&a>0&&a--,eI(n.content)&&a++),!(a>0)&&n.type===`text`&&e.md.linkify.test(n.content)){let a=n.content,o=e.md.linkify.match(a),s=[],c=n.level,l=0;o.length>0&&o[0].index===0&&t>0&&r[t-1].type===`text_special`&&(o=o.slice(1));for(let t=0;t<o.length;t++){let n=o[t].url,r=e.md.normalizeLink(n);if(!e.md.validateLink(r))continue;let i=o[t].text;i=o[t].schema?o[t].schema===`mailto:`&&!/^mailto:/i.test(i)?e.md.normalizeLinkText(`mailto:`+i).replace(/^mailto:/,``):e.md.normalizeLinkText(i):e.md.normalizeLinkText(`http://`+i).replace(/^http:\/\//,``);let u=o[t].index;if(u>l){let t=new e.Token(`text`,``,0);t.content=a.slice(l,u),t.level=c,s.push(t)}let d=new e.Token(`link_open`,`a`,1);d.attrs=[[`href`,r]],d.level=c++,d.markup=`linkify`,d.info=`auto`,s.push(d);let f=new e.Token(`text`,``,0);f.content=i,f.level=c,s.push(f);let p=new e.Token(`link_close`,`a`,-1);p.level=--c,p.markup=`linkify`,p.info=`auto`,s.push(p),l=o[t].lastIndex}if(l<a.length){let t=new e.Token(`text`,``,0);t.content=a.slice(l),t.level=c,s.push(t)}i.push({index:t,nodes:s})}}if(i.length>0){let e=r.length;for(let t of i)e+=t.nodes.length-1;let a=Array(e),o=0,s=0;i.reverse();for(let e=0;e<r.length;e++){let t=i[o];if(t?.index===e){for(let e of t.nodes)a[s++]=e;o++}else a[s++]=r[e]}t[n].children=a}}}],[`replacements`,function(e){let t;if(e.md.options.typographer)for(t=e.tokens.length-1;t>=0;t--)e.tokens[t].type===`inline`&&(nI.test(e.tokens[t].content)&&oI(e.tokens[t].children),tI.test(e.tokens[t].content)&&sI(e.tokens[t].children))}],[`smartquotes`,function(e){if(e.md.options.typographer)for(let t=e.tokens.length-1;t>=0;t--)e.tokens[t].type===`inline`&&cI.test(e.tokens[t].content)&&fI(e.tokens[t].children,e)}],[`text_join`,function(e){let t,n,r=e.tokens,i=r.length;for(let e=0;e<i;e++){if(r[e].type!==`inline`)continue;let i=r[e].children,a=i.length;for(t=0;t<a;t++)i[t].type===`text_special`&&(i[t].type=`text`);for(t=n=0;t<a;t++)i[t].type===`text`&&t+1<a&&i[t+1].type===`text`?i[t+1].content=i[t].content+i[t+1].content:(t!==n&&(i[n]=i[t]),n++);t!==n&&(i.length=n)}}]];function mI(){this.ruler=new PF;for(let e=0;e<pI.length;e++)this.ruler.push(pI[e][0],pI[e][1])}function hI(e,t,n,r){this.src=e,this.md=t,this.env=n,this.tokens=r,this.bMarks=[],this.eMarks=[],this.tShift=[],this.sCount=[],this.bsCount=[],this.blkIndent=0,this.line=0,this.lineMax=0,this.tight=!1,this.ddIndent=-1,this.listIndent=-1,this.parentType=`root`,this.level=0;let i=this.src;for(let e=0,t=0,n=0,r=0,a=i.length,o=!1;t<a;t++){let s=i.charCodeAt(t);if(!o){if(yF(s)){n++,s===9?r+=4-r%4:r++;continue}o=!0}(s===10||t===a-1)&&(s!==10&&t++,this.bMarks.push(e),this.eMarks.push(t),this.tShift.push(n),this.sCount.push(r),this.bsCount.push(0),o=!1,n=0,r=0,e=t+1)}this.bMarks.push(i.length),this.eMarks.push(i.length),this.tShift.push(0),this.sCount.push(0),this.bsCount.push(0),this.lineMax=this.bMarks.length-1}mI.prototype.process=function(e){let t=this.ruler.getRules(``);for(let n=0,r=t.length;n<r;n++)t[n](e)},mI.prototype.State=IF,hI.prototype.push=function(e,t,n){let r=new FF(e,t,n);return r.block=!0,n<0&&this.level--,r.level=this.level,n>0&&this.level++,this.tokens.push(r),r},hI.prototype.isEmpty=function(e){return this.bMarks[e]+this.tShift[e]>=this.eMarks[e]},hI.prototype.skipEmptyLines=function(e){for(let t=this.lineMax;e<t&&!(this.bMarks[e]+this.tShift[e]<this.eMarks[e]);e++);return e},hI.prototype.skipSpaces=function(e){for(let t=this.src.length;e<t&&yF(this.src.charCodeAt(e));e++);return e},hI.prototype.skipSpacesBack=function(e,t){if(e<=t)return e;for(;e>t;)if(!yF(this.src.charCodeAt(--e)))return e+1;return e},hI.prototype.skipChars=function(e,t){for(let n=this.src.length;e<n&&this.src.charCodeAt(e)===t;e++);return e},hI.prototype.skipCharsBack=function(e,t,n){if(e<=n)return e;for(;e>n;)if(t!==this.src.charCodeAt(--e))return e+1;return e},hI.prototype.getLines=function(e,t,n,r){if(e>=t)return``;let i=Array(t-e);for(let a=0,o=e;o<t;o++,a++){let e=0,s=this.bMarks[o],c=s,l;for(l=o+1<t||r?this.eMarks[o]+1:this.eMarks[o];c<l&&e<n;){let t=this.src.charCodeAt(c);if(yF(t))t===9?e+=4-(e+this.bsCount[o])%4:e++;else if(c-s<this.tShift[o])e++;else break;c++}e>n?i[a]=Array(e-n+1).join(` `)+this.src.slice(c,l):i[a]=this.src.slice(c,l)}return i.join(``)},hI.prototype.Token=FF;function gI(e,t){let n=e.bMarks[t]+e.tShift[t],r=e.eMarks[t];return e.src.slice(n,r)}function _I(e){let t=[],n=e.length,r=0,i=e.charCodeAt(r),a=!1,o=0,s=``;for(;r<n;)i===124&&(a?(s+=e.substring(o,r-1),o=r):(t.push(s+e.substring(o,r)),s=``,o=r+1)),a=i===92,r++,i=e.charCodeAt(r);return t.push(s+e.substring(o)),t}function vI(e,t){let n=e.eMarks[t],r=e.bMarks[t]+e.tShift[t],i=e.src.charCodeAt(r++);return i!==42&&i!==45&&i!==43||r<n&&!yF(e.src.charCodeAt(r))?-1:r}function yI(e,t){let n=e.bMarks[t]+e.tShift[t],r=e.eMarks[t],i=n;if(i+1>=r)return-1;let a=e.src.charCodeAt(i++);if(a<48||a>57)return-1;for(;;){if(i>=r)return-1;if((a=e.src.charCodeAt(i++))>=48&&a<=57){if(i-n>=10)return-1}else{if(a===41||a===46)break;return-1}}return i<r&&(a=e.src.charCodeAt(i),!yF(a))?-1:i}function bI(e,t){return Math.min(e.eMarks[t]+1,e.src.length)}function xI(e,t){let n=e.lineMax;if(t>=n||e.isEmpty(t))return-1;let r=!1;if(e.sCount[t]-e.blkIndent>3&&(r=!0),e.sCount[t]<0&&(r=!0),!r){let r=e.md.block.ruler.getRules(`reference`),i=e.parentType;e.parentType=`reference`;let a=!1;for(let i=0,o=r.length;i<o;i++)if(r[i](e,t,n,!0)){a=!0;break}if(e.parentType=i,a)return-1}return e.bMarks[t]+e.tShift[t]}var SI=`address.article.aside.base.basefont.blockquote.body.caption.center.col.colgroup.dd.details.dialog.dir.div.dl.dt.fieldset.figcaption.figure.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hr.html.iframe.legend.li.link.main.menu.menuitem.nav.noframes.ol.optgroup.option.p.param.search.section.summary.table.tbody.td.tfoot.th.thead.title.tr.track.ul`.split(`.`),CI=`[ \\t\\n\\r]`,wI=`<[A-Za-z][A-Za-z0-9\\-]*(?:${CI}+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:${CI}*=${CI}*(?:[^"'=<>\`\\x00-\\x20]+|'[^']*'|"[^"]*"))?)*${CI}*\\/?>`,TI=`<\\/[A-Za-z][A-Za-z0-9\\-]*${CI}*>`;RegExp(`^(?:`+wI+`|`+TI+`|<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->|<[?][\\s\\S]*?[?]>|<![A-Za-z][^>]*>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>)`);var EI=RegExp(`^(?:`+wI+`|`+TI+`)`),DI=[[/^<(script|pre|style|textarea)(?=(\s|>|$))/i,/<\/(script|pre|style|textarea)>/i,!0],[/^<!--/,/-->/,!0],[/^<\?/,/\?>/,!0],[/^<![A-Za-z]/,/>/,!0],[/^<!\[CDATA\[/,/\]\]>/,!0],[RegExp(`^</?(`+SI.join(`|`)+`)(?=(\\s|/?>|$))`,`i`),/^$/,!0],[RegExp(EI.source+`\\s*$`),/^$/,!1]],OI=[[`table`,function(e,t,n,r){if(t+2>n)return!1;let i=t+1;if(e.sCount[i]<e.blkIndent||e.sCount[i]-e.blkIndent>=4)return!1;let a=e.bMarks[i]+e.tShift[i];if(a>=e.eMarks[i])return!1;let o=e.src.charCodeAt(a++);if(o!==124&&o!==45&&o!==58||a>=e.eMarks[i])return!1;let s=e.src.charCodeAt(a++);if(s!==124&&s!==45&&s!==58&&!yF(s)||o===45&&yF(s))return!1;for(;a<e.eMarks[i];){let t=e.src.charCodeAt(a);if(t!==124&&t!==45&&t!==58&&!yF(t))return!1;a++}let c=gI(e,t+1),l=c.split(`|`),u=[];for(let e=0;e<l.length;e++){let t=l[e].trim();if(!t){if(e===0||e===l.length-1)continue;return!1}if(!/^:?-+:?$/.test(t))return!1;t.charCodeAt(t.length-1)===58?u.push(t.charCodeAt(0)===58?`center`:`right`):t.charCodeAt(0)===58?u.push(`left`):u.push(``)}if((c=gI(e,t).trim()).indexOf(`|`)===-1||e.sCount[t]-e.blkIndent>=4)return!1;(l=_I(c)).length&&l[0]===``&&l.shift(),l.length&&l[l.length-1]===``&&l.pop();let d=l.length;if(d===0||d!==u.length)return!1;if(r)return!0;e.env||={},e.env.tableCellBudget=e.env.tableCellBudget??1e5;let f=e.parentType;e.parentType=`table`;let p=e.md.block.ruler.getRules(`blockquote`),m=e.push(`table_open`,`table`,1),h=[t,0];m.map=h;let g=e.push(`thead_open`,`thead`,1);g.map=[t,t+1];let _=e.push(`tr_open`,`tr`,1),v;_.map=[t,t+1];for(let t=0;t<l.length;t++){let n=e.push(`th_open`,`th`,1);u[t]&&(n.attrs=[[`style`,`text-align:`+u[t]]]);let r=e.push(`inline`,``,0);r.content=l[t].trim(),r.children=[],e.push(`th_close`,`th`,-1)}for(e.push(`tr_close`,`tr`,-1),e.push(`thead_close`,`thead`,-1),i=t+2;i<n&&!(e.sCount[i]<e.blkIndent);i++){let r=!1;for(let t=0,a=p.length;t<a;t++)if(p[t](e,i,n,!0)){r=!0;break}if(r||!(c=gI(e,i).trim())||e.sCount[i]-e.blkIndent>=4)break;(l=_I(c)).length&&l[0]===``&&l.shift(),l.length&&l[l.length-1]===``&&l.pop();let a=Math.max(0,d-l.length);if(a>e.env.tableCellBudget)break;if(e.env.tableCellBudget-=a,i===t+2){let n=e.push(`tbody_open`,`tbody`,1);n.map=v=[t+2,0]}let o=e.push(`tr_open`,`tr`,1);o.map=[i,i+1];for(let t=0;t<d;t++){let n=e.push(`td_open`,`td`,1);u[t]&&(n.attrs=[[`style`,`text-align:`+u[t]]]);let r=e.push(`inline`,``,0);r.content=l[t]?l[t].trim():``,r.children=[],e.push(`td_close`,`td`,-1)}e.push(`tr_close`,`tr`,-1)}return v&&(e.push(`tbody_close`,`tbody`,-1),v[1]=i),e.push(`table_close`,`table`,-1),h[1]=i,e.parentType=f,e.line=i,!0},[`paragraph`,`reference`]],[`code`,function(e,t,n){if(e.sCount[t]-e.blkIndent<4)return!1;let r=t+1,i=r;for(;r<n;)if(e.isEmpty(r))r++;else if(e.sCount[r]-e.blkIndent>=4)r++,i=r;else break;e.line=i;let a=e.push(`code_block`,`code`,0);return a.content=e.getLines(t,i,4+e.blkIndent,!1)+`
 `,a.map=[t,e.line],!0}],[`fence`,function(e,t,n,r){let i=e.bMarks[t]+e.tShift[t],a=e.eMarks[t];if(e.sCount[t]-e.blkIndent>=4||i+3>a)return!1;let o=e.src.charCodeAt(i);if(o!==126&&o!==96)return!1;let s=i;i=e.skipChars(i,o);let c=i-s;if(c<3)return!1;let l=e.src.slice(s,i),u=e.src.slice(i,a);if(o===96&&u.indexOf(String.fromCharCode(o))>=0)return!1;if(r)return!0;let d=t,f=!1;for(;!(++d>=n||(i=s=e.bMarks[d]+e.tShift[d],a=e.eMarks[d],i<a&&e.sCount[d]<e.blkIndent));)if(e.src.charCodeAt(i)===o&&!(e.sCount[d]-e.blkIndent>=4)&&!((i=e.skipChars(i,o))-s<c)&&!((i=e.skipSpaces(i))<a)){f=!0;break}c=e.sCount[t],e.line=d+ +!!f;let p=e.push(`fence`,`code`,0);return p.info=u,p.content=e.getLines(t+1,d,c,!0),p.markup=l,p.map=[t,e.line],!0},[`paragraph`,`reference`,`blockquote`,`list`]],[`blockquote`,function(e,t,n,r){let i=e.bMarks[t]+e.tShift[t],a=e.eMarks[t],o=e.lineMax;if(e.sCount[t]-e.blkIndent>=4||e.src.charCodeAt(i)!==62)return!1;if(r)return!0;let s=[],c=[],l=[],u=[],d=e.md.block.ruler.getRules(`blockquote`),f=e.parentType;e.parentType=`blockquote`;let p=!1,m;for(m=t;m<n;m++){let t=e.sCount[m]<e.blkIndent;if(i=e.bMarks[m]+e.tShift[m],a=e.eMarks[m],i>=a)break;if(e.src.charCodeAt(i++)===62&&!t){let t=e.sCount[m]+1,n,r;e.src.charCodeAt(i)===32?(i++,t++,r=!1,n=!0):e.src.charCodeAt(i)===9?(n=!0,(e.bsCount[m]+t)%4==3?(i++,t++,r=!1):r=!0):n=!1;let o=t;for(s.push(e.bMarks[m]),e.bMarks[m]=i;i<a;){let t=e.src.charCodeAt(i);if(yF(t))t===9?o+=4-(o+e.bsCount[m]+ +!!r)%4:o++;else break;i++}p=i>=a,c.push(e.bsCount[m]),e.bsCount[m]=e.sCount[m]+1+ +!!n,l.push(e.sCount[m]),e.sCount[m]=o-t,u.push(e.tShift[m]),e.tShift[m]=i-e.bMarks[m];continue}if(p)break;let r=!1;for(let t=0,i=d.length;t<i;t++)if(d[t](e,m,n,!0)){r=!0;break}if(r){e.lineMax=m,e.blkIndent!==0&&(s.push(e.bMarks[m]),c.push(e.bsCount[m]),u.push(e.tShift[m]),l.push(e.sCount[m]),e.sCount[m]-=e.blkIndent);break}s.push(e.bMarks[m]),c.push(e.bsCount[m]),u.push(e.tShift[m]),l.push(e.sCount[m]),e.sCount[m]=-1}let h=e.blkIndent;e.blkIndent=0;let g=e.push(`blockquote_open`,`blockquote`,1);g.markup=`>`;let _=[t,0];g.map=_,e.md.block.tokenize(e,t,m);let v=e.push(`blockquote_close`,`blockquote`,-1);v.markup=`>`,e.lineMax=o,e.parentType=f,_[1]=e.line;for(let n=0;n<u.length;n++)e.bMarks[n+t]=s[n],e.tShift[n+t]=u[n],e.sCount[n+t]=l[n],e.bsCount[n+t]=c[n];return e.blkIndent=h,!0},[`paragraph`,`reference`,`blockquote`,`list`]],[`hr`,function(e,t,n,r){let i=e.eMarks[t];if(e.sCount[t]-e.blkIndent>=4)return!1;let a=e.bMarks[t]+e.tShift[t],o=e.src.charCodeAt(a++);if(o!==42&&o!==45&&o!==95)return!1;let s=1;for(;a<i;){let t=e.src.charCodeAt(a++);if(t!==o&&!yF(t))return!1;t===o&&s++}if(s<3)return!1;if(r)return!0;e.line=t+1;let c=e.push(`hr`,`hr`,0);return c.map=[t,e.line],c.markup=Array(s+1).join(String.fromCharCode(o)),!0},[`paragraph`,`reference`,`blockquote`,`list`]],[`list`,function(e,t,n,r){let i,a,o,s,c=t,l=!0;if(e.sCount[c]-e.blkIndent>=4||e.listIndent>=0&&e.sCount[c]-e.listIndent>=4&&e.sCount[c]<e.blkIndent)return!1;let u=!1,d,f,p;if(r&&e.parentType===`paragraph`&&e.sCount[c]>=e.blkIndent&&(u=!0),(p=yI(e,c))>=0){if(d=!0,o=e.bMarks[c]+e.tShift[c],f=Number(e.src.slice(o,p-1)),u&&f!==1)return!1}else if((p=vI(e,c))>=0)d=!1;else return!1;if(u&&e.skipSpaces(p)>=e.eMarks[c])return!1;if(r)return!0;let m=e.src.charCodeAt(p-1),h=e.tokens.length;d?(s=e.push(`ordered_list_open`,`ol`,1),f!==1&&(s.attrs=[[`start`,f]])):s=e.push(`bullet_list_open`,`ul`,1);let g=[c,0];s.map=g,s.markup=String.fromCharCode(m);let _=!1,v=e.md.block.ruler.getRules(`list`),y=e.parentType;for(e.parentType=`list`;c<n;){a=p,i=e.eMarks[c];let t=e.sCount[c]+p-(e.bMarks[c]+e.tShift[c]),r=t;for(;a<i;){let t=e.src.charCodeAt(a);if(t===9)r+=4-(r+e.bsCount[c])%4;else if(t===32)r++;else break;a++}let u=a,f;(f=u>=i?1:r-t)>4&&(f=1);let h=t+f;s=e.push(`list_item_open`,`li`,1),s.markup=String.fromCharCode(m);let g=[c,0];s.map=g,d&&(s.info=e.src.slice(o,p-1));let y=e.tight,b=e.tShift[c],x=e.sCount[c],S=e.listIndent;if(e.listIndent=e.blkIndent,e.blkIndent=h,e.tight=!0,e.tShift[c]=u-e.bMarks[c],e.sCount[c]=r,u>=i&&e.isEmpty(c+1)?e.line=Math.min(e.line+2,n):e.md.block.tokenize(e,c,n,!0),(!e.tight||_)&&(l=!1),_=e.line-c>1&&e.isEmpty(e.line-1),e.blkIndent=e.listIndent,e.listIndent=S,e.tShift[c]=b,e.sCount[c]=x,e.tight=y,s=e.push(`list_item_close`,`li`,-1),s.markup=String.fromCharCode(m),c=e.line,g[1]=c,c>=n||e.sCount[c]<e.blkIndent||e.sCount[c]-e.blkIndent>=4)break;let C=!1;for(let t=0,r=v.length;t<r;t++)if(v[t](e,c,n,!0)){C=!0;break}if(C)break;if(d){if((p=yI(e,c))<0)break;o=e.bMarks[c]+e.tShift[c]}else if((p=vI(e,c))<0)break;if(m!==e.src.charCodeAt(p-1))break}return s=d?e.push(`ordered_list_close`,`ol`,-1):e.push(`bullet_list_close`,`ul`,-1),s.markup=String.fromCharCode(m),g[1]=c,e.line=c,e.parentType=y,l&&function(e,t){let n=e.level+2;for(let r=t+2,i=e.tokens.length-2;r<i;r++)e.tokens[r].level===n&&e.tokens[r].type===`paragraph_open`&&(e.tokens[r+2].hidden=!0,e.tokens[r].hidden=!0,r+=2)}(e,h),!0},[`paragraph`,`reference`,`blockquote`]],[`reference`,function(e,t,n,r){let i=e.src,a=e.bMarks[t]+e.tShift[t],o=t+1;if(e.sCount[t]-e.blkIndent>=4||i.charCodeAt(a)!==91)return!1;let s=bI(e,t),c=``,l=-1,u=++a;for(;a<s;){if(c.length+a-u>1998)return!1;let t=i.charCodeAt(a);if(t===91)return!1;if(t===93){l=a;break}if(t===92&&(t=i.charCodeAt(++a)),t===10&&a<s){let t=xI(e,o);if(t<0)return!1;c+=i.slice(u,s),a=u=t,s=bI(e,o++)}else a++}if(l<0||i.charCodeAt(l+1)!==58||(c+=i.slice(u,l)).length>999&&function(e){let t=e.length;for(let n=0;n<e.length-1;n++){let r=e.charCodeAt(n);if(r<55296||r>56319)continue;let i=e.charCodeAt(n+1);i>=56320&&i<=57343&&(t--,n++)}return t}(c)>999)return!1;for(a=l+2;a<s;){let t=i.charCodeAt(a);if(t===10){let t=xI(e,o);if(t<0)break;a=t,s=bI(e,o++)}else if(yF(t))a++;else break}let d=e.md.helpers.parseLinkDestination(i,a,s);if(!d.ok)return!1;let f=e.md.normalizeLink(d.str);if(!e.md.validateLink(f))return!1;a=d.pos;let p=a,m=s,h=o;for(;a<s;){let t=i.charCodeAt(a);if(t===10){let t=xI(e,o);if(t<0)break;a=t,s=bI(e,o++)}else if(yF(t))a++;else break}let g=a,_=e.md.helpers.parseLinkTitle(i,a,s),v;for(;_.can_continue;){let t=xI(e,o);if(t<0)break;a=t,s=bI(e,o++),_=e.md.helpers.parseLinkTitle(i,a,s,_)}for(g!==p&&_.ok?(v=_.str,a=_.pos):(v=``,a=p,s=m,o=h);a<s&&yF(i.charCodeAt(a));)a++;if(a<s&&i.charCodeAt(a)!==10&&v)for(v=``,a=p,s=m,o=h;a<s&&yF(i.charCodeAt(a));)a++;if(a<s&&i.charCodeAt(a)!==10)return!1;let y=wF(c);return y?(r||(e.env.references===void 0&&(e.env.references={}),e.env.references[y]===void 0&&(e.env.references[y]={title:v,href:f}),e.line=o),!0):!1}],[`html_block`,function(e,t,n,r){let i=e.bMarks[t]+e.tShift[t],a=e.eMarks[t];if(e.sCount[t]-e.blkIndent>=4||!e.md.options.html||e.src.charCodeAt(i)!==60)return!1;let o=e.src.slice(i,a),s=0;for(;s<DI.length&&!DI[s][0].test(o);s++);if(s===DI.length)return!1;if(r)return DI[s][2];let c=t+1,l=DI[s][1].test(``);if(!DI[s][1].test(o)){for(;c<n&&!(e.sCount[c]<e.blkIndent&&(l||!e.isEmpty(c)));c++)if(i=e.bMarks[c]+e.tShift[c],a=e.eMarks[c],o=e.src.slice(i,a),DI[s][1].test(o)){o.length!==0&&c++;break}}e.line=c;let u=e.push(`html_block`,``,0);return u.map=[t,c],u.content=e.getLines(t,c,e.blkIndent,!0),!0},[`paragraph`,`reference`,`blockquote`]],[`heading`,function(e,t,n,r){let i=e.bMarks[t]+e.tShift[t],a=e.eMarks[t];if(e.sCount[t]-e.blkIndent>=4)return!1;let o=e.src.charCodeAt(i);if(o!==35||i>=a)return!1;let s=1;for(o=e.src.charCodeAt(++i);o===35&&i<a&&s<=6;)s++,o=e.src.charCodeAt(++i);if(s>6||i<a&&!yF(o))return!1;if(r)return!0;a=e.skipSpacesBack(a,i);let c=e.skipCharsBack(a,35,i);c>i&&yF(e.src.charCodeAt(c-1))&&(a=c),e.line=t+1;let l=e.push(`heading_open`,`h`+String(s),1);l.markup=`########`.slice(0,s),l.map=[t,e.line];let u=e.push(`inline`,``,0);u.content=EF(e.src.slice(i,a)),u.map=[t,e.line],u.children=[];let d=e.push(`heading_close`,`h`+String(s),-1);return d.markup=`########`.slice(0,s),!0},[`paragraph`,`reference`,`blockquote`]],[`lheading`,function(e,t,n){let r=e.md.block.ruler.getRules(`paragraph`);if(e.sCount[t]-e.blkIndent>=4)return!1;let i=e.parentType;e.parentType=`paragraph`;let a=0,o,s=t+1;for(;s<n&&!e.isEmpty(s);s++){if(e.sCount[s]-e.blkIndent>3)continue;if(e.sCount[s]>=e.blkIndent){let t=e.bMarks[s]+e.tShift[s],n=e.eMarks[s];if(t<n&&((o=e.src.charCodeAt(t))===45||o===61)&&(t=e.skipChars(t,o),(t=e.skipSpaces(t))>=n)){a=o===61?1:2;break}}if(e.sCount[s]<0)continue;let t=!1;for(let i=0,a=r.length;i<a;i++)if(r[i](e,s,n,!0)){t=!0;break}if(t)break}if(!a)return e.parentType=i,!1;let c=EF(e.getLines(t,s,e.blkIndent,!1));e.line=s+1;let l=e.push(`heading_open`,`h`+String(a),1);l.markup=String.fromCharCode(o),l.map=[t,e.line];let u=e.push(`inline`,``,0);u.content=c,u.map=[t,e.line-1],u.children=[];let d=e.push(`heading_close`,`h`+String(a),-1);return d.markup=String.fromCharCode(o),e.parentType=i,!0}],[`paragraph`,function(e,t,n){let r=e.md.block.ruler.getRules(`paragraph`),i=e.parentType,a=t+1;for(e.parentType=`paragraph`;a<n&&!e.isEmpty(a);a++){if(e.sCount[a]-e.blkIndent>3||e.sCount[a]<0)continue;let t=!1;for(let i=0,o=r.length;i<o;i++)if(r[i](e,a,n,!0)){t=!0;break}if(t)break}let o=EF(e.getLines(t,a,e.blkIndent,!1));e.line=a;let s=e.push(`paragraph_open`,`p`,1);s.map=[t,e.line];let c=e.push(`inline`,``,0);return c.content=o,c.map=[t,e.line],c.children=[],e.push(`paragraph_close`,`p`,-1),e.parentType=i,!0}]];function kI(){this.ruler=new PF;for(let e=0;e<OI.length;e++)this.ruler.push(OI[e][0],OI[e][1],{alt:(OI[e][2]||[]).slice()})}function AI(e,t,n,r){this.src=e,this.env=n,this.md=t,this.tokens=r,this.tokens_meta=Array(r.length),this.pos=0,this.posMax=this.src.length,this.level=0,this.pending=``,this.pendingLevel=0,this.cache={},this.linkLabelEnds=void 0,this.imageLabelEnds=void 0,this.delimiters=[],this._prev_delimiters=[],this.backticks={},this.backticksScanned=!1,this.htmlCommentEnd=e.length,this.htmlCdataEnd=e.length,this.htmlPiEnd=e.length,this.htmlDeclarationEnd=e.length,this.linkLevel=0}kI.prototype.tokenize=function(e,t,n){let r=this.ruler.getRules(``),i=r.length,a=e.md.options.maxNesting,o=t,s=!1;for(;o<n&&(e.line=o=e.skipEmptyLines(o),!(o>=n||e.sCount[o]<e.blkIndent));){if(e.level>=a){e.line=n;break}let t=e.line,c=!1;for(let a=0;a<i;a++)if(c=r[a](e,o,n,!1)){if(t>=e.line)throw Error(`block rule didn't increment state.line`);break}if(!c)throw Error(`none of the block rules matched`);e.tight=!s,e.isEmpty(e.line-1)&&(s=!0),(o=e.line)<n&&e.isEmpty(o)&&(s=!0,o++,e.line=o)}},kI.prototype.parse=function(e,t,n,r){if(!e)return;let i=new this.State(e,t,n,r);this.tokenize(i,i.line,i.lineMax)},kI.prototype.State=hI,AI.prototype.pushPending=function(){let e=new FF(`text`,``,0);return e.content=this.pending,e.level=this.pendingLevel,this.tokens.push(e),this.pending=``,e},AI.prototype.push=function(e,t,n){this.pending&&this.pushPending();let r=new FF(e,t,n),i=null;return n<0&&(this.level--,this.delimiters=this._prev_delimiters.pop()),r.level=this.level,n>0&&(this.level++,this._prev_delimiters.push(this.delimiters),this.delimiters=[],i={delimiters:this.delimiters}),this.pendingLevel=this.level,this.tokens.push(r),this.tokens_meta.push(i),r},AI.prototype.scanDelims=function(e,t){let n=this.posMax,r=this.src.charCodeAt(e),i;if(e===0)i=32;else if(e===1)((i=this.src.charCodeAt(0))&63488)==55296&&(i=65533);else if(((i=this.src.charCodeAt(e-1))&64512)==56320){let t=this.src.charCodeAt(e-2);i=(t&64512)==55296?65536+(t-55296<<10)+(i-56320):65533}else(i&64512)==55296&&(i=65533);let a=e;for(;a<n&&this.src.charCodeAt(a)===r;)a++;let o=a-e,s=a<n?this.src.charCodeAt(a):32;if((s&64512)==55296){let e=this.src.charCodeAt(a+1);s=(e&64512)==56320?65536+(s-55296<<10)+(e-56320):65533}else(s&64512)==56320&&(s=65533);let c=CF(i)||SF(i),l=CF(s)||SF(s),u=bF(i),d=bF(s),f=!d&&(!l||u||c),p=!u&&(!c||d||l);return{can_open:f&&(t||!p||c),can_close:p&&(t||!f||l),length:o}},AI.prototype.Token=FF;function jI(e){switch(e){case 10:case 33:case 35:case 36:case 37:case 38:case 42:case 43:case 45:case 58:case 60:case 61:case 62:case 64:case 91:case 92:case 93:case 94:case 95:case 96:case 123:case 125:case 126:return!0;default:return!1}}function MI(e){return e>=65&&e<=90||e>=97&&e<=122||e>=48&&e<=57||e===43||e===45||e===46}var NI=[];for(let e=0;e<256;e++)NI.push(0);`\\!"#$%&'()*+,./:;<=>?@[]^_\`{|}~-`.split(``).forEach(function(e){NI[e.charCodeAt(0)]=1});function PI(e,t){let n,r=[],i=t.length;for(let a=0;a<i;a++){let i=t[a];if(i.marker!==126||i.end===-1)continue;let o=t[i.end];n=e.tokens[i.token],n.type=`s_open`,n.tag=`s`,n.nesting=1,n.markup=`~~`,n.content=``,n=e.tokens[o.token],n.type=`s_close`,n.tag=`s`,n.nesting=-1,n.markup=`~~`,n.content=``,e.tokens[o.token-1].type===`text`&&e.tokens[o.token-1].content===`~`&&r.push(o.token-1)}for(;r.length;){let t=r.pop(),i=t+1;for(;i<e.tokens.length&&e.tokens[i].type===`s_close`;)i++;i--,t!==i&&(n=e.tokens[i],e.tokens[i]=e.tokens[t],e.tokens[t]=n)}}var FI={tokenize:function(e,t){let n=e.pos,r=e.src.charCodeAt(n);if(t||r!==126)return!1;let i=e.scanDelims(e.pos,!0),a=i.length,o=String.fromCharCode(r),s;if(a<2)return!1;a%2&&(s=e.push(`text`,``,0),s.content=o,a--);for(let t=0;t<a;t+=2)s=e.push(`text`,``,0),s.content=o+o,e.delimiters.push({marker:r,length:0,token:e.tokens.length-1,end:-1,open:i.can_open,close:i.can_close});return e.pos+=i.length,!0},postProcess:function(e){let t=e.tokens_meta,n=e.tokens_meta.length;PI(e,e.delimiters);for(let r=0;r<n;r++)t[r]&&t[r].delimiters&&PI(e,t[r].delimiters)}};function II(e,t){let n=t.length;for(let r=n-1;r>=0;r--){let n=t[r];if(n.marker!==95&&n.marker!==42||n.end===-1)continue;let i=t[n.end],a=r>0&&t[r-1].end===n.end+1&&t[r-1].marker===n.marker&&t[r-1].token===n.token-1&&t[n.end+1].token===i.token+1,o=String.fromCharCode(n.marker),s=e.tokens[n.token];s.type=a?`strong_open`:`em_open`,s.tag=a?`strong`:`em`,s.nesting=1,s.markup=a?o+o:o,s.content=``;let c=e.tokens[i.token];c.type=a?`strong_close`:`em_close`,c.tag=a?`strong`:`em`,c.nesting=-1,c.markup=a?o+o:o,c.content=``,a&&(e.tokens[t[r-1].token].content=``,e.tokens[t[n.end+1].token].content=``,r--)}}var LI={tokenize:function(e,t){let n=e.pos,r=e.src.charCodeAt(n);if(t||r!==95&&r!==42)return!1;let i=e.scanDelims(e.pos,r===42);for(let t=0;t<i.length;t++){let t=e.push(`text`,``,0);t.content=String.fromCharCode(r),e.delimiters.push({marker:r,length:i.length,token:e.tokens.length-1,end:-1,open:i.can_open,close:i.can_close})}return e.pos+=i.length,!0},postProcess:function(e){let t=e.tokens_meta,n=e.tokens_meta.length;II(e,e.delimiters);for(let r=0;r<n;r++)t[r]&&t[r].delimiters&&II(e,t[r].delimiters)}},RI=/^([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)$/,zI=/^([a-zA-Z][a-zA-Z0-9+.-]{1,31}):([^<>\x00-\x20]*)$/;function eL(e){let t=e|32;return t>=97&&t<=122}var tL=/^&#((?:x[a-f0-9]{1,6}|[0-9]{1,7}));/i,nL=/^&([a-z][a-z0-9]{1,31});/i;function rL(e){let t={},n=e.length;if(!n)return;let r=0,i=-2,a=[];for(let o=0;o<n;o++){let n=e[o];if(a.push(0),(e[r].marker!==n.marker||i!==n.token-1)&&(r=o),i=n.token,n.length=n.length||0,!n.close)continue;t.hasOwnProperty(n.marker)||(t[n.marker]=[-1,-1,-1,-1,-1,-1]);let s=t[n.marker][(n.open?3:0)+n.length%3],c=r-a[r]-1,l=c;for(;c>s;c-=a[c]+1){let t=e[c];if(t.marker===n.marker&&t.open&&t.end<0){let r=!1;if((t.close||n.open)&&(t.length+n.length)%3==0&&(t.length%3!=0||n.length%3!=0)&&(r=!0),!r){let r=c>0&&!e[c-1].open?a[c-1]+1:0;a[o]=o-c+r,a[c]=r,n.open=!1,t.end=o,t.close=!1,l=-1,i=-2;break}}}l!==-1&&(t[n.marker][(n.open?3:0)+(n.length||0)%3]=l)}}var iL=[[`text`,function(e,t){let n=e.pos;for(;n<e.posMax&&!jI(e.src.charCodeAt(n));)n++;return n!==e.pos&&(t||(e.pending+=e.src.slice(e.pos,n)),e.pos=n,!0)}],[`linkify`,function(e,t){var n;if(t||!e.md.options.linkify||e.linkLevel>0)return!1;let r=e.pos,i=e.posMax;if(r+3>i||e.src.charCodeAt(r)!==58||e.src.charCodeAt(r+1)!==47||e.src.charCodeAt(r+2)!==47)return!1;let a=r-Math.min(10,e.pending.length,r),o=r;for(;o>a&&MI(e.src.charCodeAt(o-1));)o--;if(o===r||!((n=e.src.charCodeAt(o))>=65&&n<=90||n>=97&&n<=122))return!1;let s=r-o,c=e.md.linkify.matchAtStart(e.src.slice(o,i));if(!c)return!1;let l=c.url;if(l.length<=s)return!1;let u=l.length;for(;u>0&&l.charCodeAt(u-1)===42;)u--;u!==l.length&&(l=l.slice(0,u));let d=e.md.normalizeLink(l);if(!e.md.validateLink(d))return!1;e.pending=e.pending.slice(0,-s);let f=e.push(`link_open`,`a`,1);f.attrs=[[`href`,d]],f.markup=`linkify`,f.info=`auto`;let p=e.push(`text`,``,0);p.content=e.md.normalizeLinkText(l);let m=e.push(`link_close`,`a`,-1);return m.markup=`linkify`,m.info=`auto`,e.pos+=l.length-s,!0}],[`newline`,function(e,t){let n=e.pos;if(e.src.charCodeAt(n)!==10)return!1;let r=e.pending.length-1,i=e.posMax;if(!t){if(r>=0&&e.pending.charCodeAt(r)===32){if(r>=1&&e.pending.charCodeAt(r-1)===32){let t=r-1;for(;t>=1&&e.pending.charCodeAt(t-1)===32;)t--;e.pending=e.pending.slice(0,t),e.push(`hardbreak`,`br`,0)}else e.pending=e.pending.slice(0,-1),e.push(`softbreak`,`br`,0)}else e.push(`softbreak`,`br`,0)}for(n++;n<i&&yF(e.src.charCodeAt(n));)n++;return e.pos=n,!0}],[`escape`,function(e,t){let n=e.pos,r=e.posMax;if(e.src.charCodeAt(n)!==92||++n>=r)return!1;let i=e.src.charCodeAt(n);if(i===10){for(t||e.push(`hardbreak`,`br`,0),n++;n<r&&(i=e.src.charCodeAt(n),yF(i));)n++;return e.pos=n,!0}if(i===32){if(!t){let t=e.push(`text_special`,``,0);t.content=`\\`,t.markup=`\\`,t.info=`escape`}return e.pos=n,!0}let a=e.src[n];if(i>=55296&&i<=56319&&n+1<r){let t=e.src.charCodeAt(n+1);t>=56320&&t<=57343&&(a+=e.src[n+1],n++)}let o=`\\`+a;if(!t){let t=e.push(`text_special`,``,0);t.content=i<256&&NI[i]!==0?a:o,t.markup=o,t.info=`escape`}return e.pos=n+1,!0}],[`backticks`,function(e,t){let n=e.pos;if(e.src.charCodeAt(n)!==96)return!1;let r=e.posMax,i=n+1;for(;i<r&&e.src.charCodeAt(i)===96;)i++;let a=e.src.slice(n,i),o=a.length;if(e.backticksScanned||=(e.backticks=function(e){let t={},n=0;for(;(n=e.indexOf("`",n))!==-1;){let r=n;for(;e.charCodeAt(++n)===96;);t[n-r]=r}return t}(e.src),!0),(e.backticks[o]??-1)>=i){let n=i,s;for(;(s=e.src.indexOf("`",n))!==-1&&s<r;){for(n=s+1;e.src.charCodeAt(n)===96;)n++;if(n>r)break;if(n-s===o){if(!t){let t=e.push(`code_inline`,`code`,0);t.markup=a,t.content=e.src.slice(i,s).replace(/\n/g,` `).replace(/^ (.+) $/,`$1`)}return e.pos=n,!0}}}return t||(e.pending+=a),e.pos=i,!0}],[`strikethrough`,FI.tokenize],[`emphasis`,LI.tokenize],[`link`,function(e,t){let n,r,i,a,o=``,s=``,c=e.pos,l=!0;if(e.src.charCodeAt(e.pos)!==91)return!1;let u=e.pos,d=e.posMax,f=e.pos+1,p=e.md.helpers.parseLinkLabel(e,e.pos,!0);if(p<0)return!1;let m=p+1;if(m<d&&e.src.charCodeAt(m)===40){for(l=!1,m++;m<d&&(n=e.src.charCodeAt(m),yF(n)||n===10);m++);if(m>=d)return!1;if(c=m,(i=e.md.helpers.parseLinkDestination(e.src,m,e.posMax)).ok){for(o=e.md.normalizeLink(i.str),e.md.validateLink(o)?m=i.pos:o=``,c=m;m<d&&(n=e.src.charCodeAt(m),yF(n)||n===10);m++);if(i=e.md.helpers.parseLinkTitle(e.src,m,e.posMax),m<d&&c!==m&&i.ok)for(s=i.str,m=i.pos;m<d&&(n=e.src.charCodeAt(m),yF(n)||n===10);m++);}(m>=d||e.src.charCodeAt(m)!==41)&&(l=!0),m++}if(l){if(e.env.references===void 0)return!1;if(m<d&&e.src.charCodeAt(m)===91){let t=m+1,i=!1;for(let a=0;t<d&&a<=999&&(n=e.src.charCodeAt(t),i||n!==91);a++){if(!i&&n===93){r=e.src.slice(m+1,t),m=t+1;break}if(i=!i&&n===92,t++,n>=55296&&n<=56319&&t<d){let n=e.src.charCodeAt(t);n>=56320&&n<=57343&&t++}}}if(r===void 0&&(m=p+1),!r){if(p-f>1998)return!1;if(p-f>999){let t=0;for(let n=f;n<p;n++){if(++t>999)return!1;e.src.codePointAt(n)>65535&&n++}}r=e.src.slice(f,p)}if(!(a=e.env.references[wF(r)]))return e.pos=u,!1;if(o=a.href,s=a.title,e.env.referenceBudget!==void 0){let n=o.length+(s?.length??0);if(n>e.env.referenceBudget)return e.pos=u,!1;t||(e.env.referenceBudget-=n)}}if(!t){e.pos=f,e.posMax=p;let t=e.push(`link_open`,`a`,1),n=[[`href`,o]];t.attrs=n,s&&n.push([`title`,s]),e.linkLevel++,e.md.inline.tokenize(e),e.linkLevel--,e.push(`link_close`,`a`,-1)}return e.pos=m,e.posMax=d,!0}],[`image`,function(e,t){let n,r,i,a,o,s,c,l=``,u=e.pos,d=e.posMax;if(e.src.charCodeAt(e.pos)!==33||e.src.charCodeAt(e.pos+1)!==91)return!1;let f=e.pos+2,p=e.md.helpers.parseLinkLabel(e,e.pos+1,!1);if(p<0)return!1;if((i=p+1)<d&&e.src.charCodeAt(i)===40){for(i++;i<d&&(n=e.src.charCodeAt(i),yF(n)||n===10);i++);if(i>=d)return!1;for(c=i,(o=e.md.helpers.parseLinkDestination(e.src,i,e.posMax)).ok&&(l=e.md.normalizeLink(o.str),e.md.validateLink(l)?i=o.pos:l=``),c=i;i<d&&(n=e.src.charCodeAt(i),yF(n)||n===10);i++);if(o=e.md.helpers.parseLinkTitle(e.src,i,e.posMax),i<d&&c!==i&&o.ok)for(s=o.str,i=o.pos;i<d&&(n=e.src.charCodeAt(i),yF(n)||n===10);i++);else s=``;if(i>=d||e.src.charCodeAt(i)!==41)return e.pos=u,!1;i++}else{if(e.env.references===void 0)return!1;if(i<d&&e.src.charCodeAt(i)===91){let t=i+1,a=!1;for(let o=0;t<d&&o<=999&&(n=e.src.charCodeAt(t),a||n!==91);o++){if(!a&&n===93){r=e.src.slice(i+1,t),i=t+1;break}if(a=!a&&n===92,t++,n>=55296&&n<=56319&&t<d){let n=e.src.charCodeAt(t);n>=56320&&n<=57343&&t++}}}if(!r){if(p-f>1998)return!1;if(p-f>999){let t=0;for(let n=f;n<p;n++){if(++t>999)return!1;e.src.codePointAt(n)>65535&&n++}}r=e.src.slice(f,p)}if(!(a=e.env.references[wF(r)]))return e.pos=u,!1;if(l=a.href,s=a.title,e.env.referenceBudget!==void 0){let n=l.length+(s?.length??0);if(n>e.env.referenceBudget)return e.pos=u,!1;t||(e.env.referenceBudget-=n)}}if(!t){let t=e.push(`image`,`img`,0),n=[[`src`,l],[`alt`,``]];if(t.attrs=n,t.children=[],t.content=e.src.slice(f,p),f<p){let{tokens:n,tokens_meta:r,delimiters:i,_prev_delimiters:a,level:o,linkLevel:s}=e;e.pos=f,e.posMax=p,e.tokens=t.children,e.tokens_meta=[],e.delimiters=[],e._prev_delimiters=[],e.level=e.pendingLevel=0,e.linkLevel=0,e.md.inline.tokenize(e);for(let t of e.md.inline.ruler2.getRules(``))t(e);e.tokens=n,e.tokens_meta=r,e.delimiters=i,e._prev_delimiters=a,e.level=e.pendingLevel=o,e.linkLevel=s}s&&n.push([`title`,s])}return e.pos=i,e.posMax=d,!0}],[`autolink`,function(e,t){let n=e.pos;if(e.src.charCodeAt(n)!==60)return!1;let r=e.pos,i=e.posMax;for(;;){if(++n>=i)return!1;let t=e.src.charCodeAt(n);if(t===60)return!1;if(t===62)break}let a=e.src.slice(r+1,n);if(zI.test(a)){let n=e.md.normalizeLink(a);if(!e.md.validateLink(n))return!1;if(!t){let t=e.push(`link_open`,`a`,1);t.attrs=[[`href`,n]],t.markup=`autolink`,t.info=`auto`;let r=e.push(`text`,``,0);r.content=e.md.normalizeLinkText(a);let i=e.push(`link_close`,`a`,-1);i.markup=`autolink`,i.info=`auto`}return e.pos+=a.length+2,!0}if(RI.test(a)){let n=e.md.normalizeLink(`mailto:`+a);if(!e.md.validateLink(n))return!1;if(!t){let t=e.push(`link_open`,`a`,1);t.attrs=[[`href`,n]],t.markup=`autolink`,t.info=`auto`;let r=e.push(`text`,``,0);r.content=e.md.normalizeLinkText(a);let i=e.push(`link_close`,`a`,-1);i.markup=`autolink`,i.info=`auto`}return e.pos+=a.length+2,!0}return!1}],[`html_inline`,function(e,t){if(!e.md.options.html)return!1;let n=e.posMax,r=e.pos;if(e.src.charCodeAt(r)!==60||r+2>=n)return!1;let i,a=e.src.charCodeAt(r+1);if(a===33||a===63)i=function(e,t){let n=e.src;if(n.startsWith(`<!--`,t)){let r=t+4;if(n.startsWith(`>`,r))return r+1;if(n.startsWith(`->`,r))return r+2;if(r>e.htmlCommentEnd)return-1;let i=n.indexOf(`-->`,r);if(i>=0)return i+3;e.htmlCommentEnd=n.lastIndexOf(`-->`,r-1)}else if(n.startsWith(`<![CDATA[`,t)){let r=t+9;if(r>e.htmlCdataEnd)return-1;let i=n.indexOf(`]]>`,r);if(i>=0)return i+3;e.htmlCdataEnd=n.lastIndexOf(`]]>`,r-1)}else if(n.charCodeAt(t+1)===63){let r=t+2;if(r>e.htmlPiEnd)return-1;let i=n.indexOf(`?>`,r);if(i>=0)return i+2;e.htmlPiEnd=n.lastIndexOf(`?>`,r-1)}else if(eL(n.charCodeAt(t+2))){let r=t+3;if(r>e.htmlDeclarationEnd)return-1;let i=n.indexOf(`>`,r);if(i>=0)return i+1;e.htmlDeclarationEnd=n.lastIndexOf(`>`,r-1)}return-1}(e,r);else if(a===47||eL(a)){let t=e.src.slice(r).match(EI);i=t?r+t[0].length:-1}else return!1;if(i<0)return!1;if(!t){let t=e.push(`html_inline`,``,0);t.content=e.src.slice(r,i),function(e){return/^<a[>\s]/i.test(e)}(t.content)&&e.linkLevel++,function(e){return/^<\/a\s*>/i.test(e)}(t.content)&&e.linkLevel--}return e.pos=i,!0}],[`entity`,function(e,t){let n=e.pos,r=e.posMax;if(e.src.charCodeAt(n)!==38||n+1>=r)return!1;if(e.src.charCodeAt(n+1)===35){let r=e.src.slice(n).match(tL);if(r){if(!t){let t=r[1][0].toLowerCase()===`x`?parseInt(r[1].slice(1),16):parseInt(r[1],10),n=e.push(`text_special`,``,0);n.content=aF(t)?oF(t):oF(65533),n.markup=r[0],n.info=`entity`}return e.pos+=r[0].length,!0}}else{let r=e.src.slice(n).match(nL);if(r){let n=function(e){return LP(e,NP.Strict)}(r[0]);if(n!==r[0]){if(!t){let t=e.push(`text_special`,``,0);t.content=n,t.markup=r[0],t.info=`entity`}return e.pos+=r[0].length,!0}}}return!1}]],aL=[[`balance_pairs`,function(e){let t=e.tokens_meta,n=e.tokens_meta.length;rL(e.delimiters);for(let e=0;e<n;e++)t[e]&&t[e].delimiters&&rL(t[e].delimiters)}],[`strikethrough`,FI.postProcess],[`emphasis`,LI.postProcess],[`fragments_join`,function(e){let t,n,r=0,i=e.tokens,a=e.tokens.length;for(t=n=0;t<a;t++)i[t].nesting<0&&r--,i[t].level=r,i[t].nesting>0&&r++,i[t].type===`text`&&t+1<a&&i[t+1].type===`text`?i[t+1].content=i[t].content+i[t+1].content:(t!==n&&(i[n]=i[t]),n++);t!==n&&(i.length=n)}]];function oL(){this.ruler=new PF;for(let e=0;e<iL.length;e++)this.ruler.push(iL[e][0],iL[e][1]);this.ruler2=new PF;for(let e=0;e<aL.length;e++)this.ruler2.push(aL[e][0],aL[e][1])}oL.prototype.skipToken=function(e){let t=e.pos,n=this.ruler.getRules(``),r=n.length,i=e.md.options.maxNesting,a=e.cache;if(a[t]!==void 0){e.pos=a[t];return}let o=!1;if(e.level<i){for(let i=0;i<r;i++)if(e.level++,o=n[i](e,!0),e.level--,o){if(t>=e.pos)throw Error(`inline rule didn't increment state.pos`);break}}else e.pos=e.posMax;o||e.pos++,a[t]=e.pos},oL.prototype.tokenize=function(e){let t=this.ruler.getRules(``),n=t.length,r=e.posMax,i=e.md.options.maxNesting;for(;e.pos<r;){let a=e.pos,o=!1;if(e.level<i){for(let r=0;r<n;r++)if(o=t[r](e,!1)){if(a>=e.pos)throw Error(`inline rule didn't increment state.pos`);break}}if(o){if(e.pos>=r)break}else e.pending+=e.src[e.pos++]}e.pending&&e.pushPending()},oL.prototype.parse=function(e,t,n,r){let i=new this.State(e,t,n,r);this.tokenize(i);let a=this.ruler2.getRules(``),o=a.length;for(let e=0;e<o;e++)a[e](i)},oL.prototype.State=AI;function sL(e){return Array.prototype.slice.call(arguments,1).forEach(function(t){t&&Object.keys(t).forEach(function(n){e[n]=t[n]})}),e}function cL(e){return Object.prototype.toString.call(e)}function lL(e){return cL(e)===`[object Function]`}function uL(e){return e.replace(/[.?*+^$[\]\\(){}|-]/g,`\\$&`)}var dL={fuzzyLink:!0,fuzzyEmail:!0,fuzzyIP:!1},fL={"http:":{validate:function(e,t,n){let r=e.slice(t);return n.re.http||(n.re.http=RegExp(`^\\/\\/${n.re.src_auth}${n.re.src_host_port_strict}${n.re.src_path}`,`i`)),n.re.http.test(r)?r.match(n.re.http)[0].length:0}},"https:":`http:`,"ftp:":`http:`,"//":{validate:function(e,t,n){if(t>=3&&(e[t-3]===`:`||e[t-3]===`/`))return 0;let r=e.slice(t);return n.re.no_http||(n.re.no_http=RegExp(`^`+n.re.src_auth+`(?:localhost|(?:(?:${n.re.src_domain})\\.)+${n.re.src_domain_root})`+n.re.src_port+n.re.src_host_terminator+n.re.src_path,`i`)),n.re.no_http.test(r)?r.match(n.re.no_http)[0].length:0}},"mailto:":{validate:function(e,t,n){let r=e.slice(t);return n.re.mailto||(n.re.mailto=RegExp(`^${n.re.src_email_name}@${n.re.src_host_strict}`,`i`)),n.re.mailto.test(r)?r.match(n.re.mailto)[0].length:0}}},pL=`a[cdefgilmnoqrstuwxz]|b[abdefghijmnorstvwyz]|c[acdfghiklmnoruvwxyz]|d[ejkmoz]|e[cegrstu]|f[ijkmor]|g[abdefghilmnpqrstuwy]|h[kmnrtu]|i[delmnoqrst]|j[emop]|k[eghimnprwyz]|l[abcikrstuvy]|m[acdeghklmnopqrstuvwxyz]|n[acefgilopruz]|om|p[aefghklmnrstwy]|qa|r[eosuw]|s[abcdeghijklmnortuvxyz]|t[cdfghjklmnortvwz]|u[agksyz]|v[aceginu]|w[fs]|y[et]|z[amw]`,mL=`biz|com|edu|gov|net|org|pro|web|xxx|aero|asia|coop|info|museum|name|shop|рф`.split(`|`);function hL(){return function(e,t){t.normalize(e)}}function gL(e){let t=e.re=function(e){let t={};e||={},t.src_Any=hP.source,t.src_Cc=gP.source,t.src_Z=bP.source,t.src_P=vP.source,t.src_ZPCc=[t.src_Z,t.src_P,t.src_Cc].join(`|`),t.src_ZCc=[t.src_Z,t.src_Cc].join(`|`);let n=`[><｜]`;return t.src_pseudo_letter=`(?:(?!${n}|${t.src_ZPCc})${t.src_Any})`,t.src_ip4=`(?:(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)`,t.src_auth=`(?:(?:(?!${t.src_ZCc}|[@/\\[\\]()]).){1,50}@)?`,t.src_port=`(?::(?:6(?:[0-4]\\d{3}|5(?:[0-4]\\d{2}|5(?:[0-2]\\d|3[0-5])))|[1-5]?\\d{1,4}))?`,t.src_host_terminator=`(?=$|${n}|${t.src_ZPCc})(?!${e[`---`]?`-(?!--)|`:`-|`}_|:\\d|\\.-|\\.(?!$|${t.src_ZPCc}))`,t.src_path=`(?:[/?#](?:(?!${t.src_ZCc}|${n}|[()[\\]{}.,"'?!\\-;]).|\\[(?:(?!${t.src_ZCc}|\\]).)*\\]|\\((?:(?!${t.src_ZCc}|[)]).)*\\)|\\{(?:(?!${t.src_ZCc}|[}]).)*\\}|\\"(?:(?!${t.src_ZCc}|["]).)+\\"|\\'(?:(?!${t.src_ZCc}|[']).)+\\'|\\'(?=${t.src_pseudo_letter}|[-])|\\.{2,}[a-zA-Z0-9%/&]|\\.(?!${t.src_ZCc}|[.]|$)|`+(e[`---`]?`\\-(?!--(?:[^-]|$))(?:-*)|`:`\\-+|`)+`,(?!${t.src_ZCc}|$)|;(?!${t.src_ZCc}|$)|\\!+(?!${t.src_ZCc}|[!]|$)|\\?(?!${t.src_ZCc}|[?]|$))+|\\/)?`,t.src_email_name=`[\\-;:&=\\+\\$,\\.a-zA-Z0-9_][\\-;:&=\\+\\$,\\"\\.a-zA-Z0-9_]{0,63}`,t.src_xn=`xn--[a-z0-9\\-]{1,59}`,t.src_domain_root=`(?:`+t.src_xn+`|${t.src_pseudo_letter}{1,63})`,t.src_domain=`(?:(?:${t.src_pseudo_letter})|(?:${t.src_pseudo_letter}(?:-|${t.src_pseudo_letter}){0,61}${t.src_pseudo_letter}))`,t.src_host=`(?:(?:(?:(?:${t.src_domain})\\.)*${t.src_domain}))`,t.tpl_host_fuzzy=`(?:`+t.src_ip4+`|(?:(?:(?:${t.src_domain})\\.)+(?:%TLDS%)))`,t.tpl_host_no_ip_fuzzy=`(?:(?:(?:${t.src_domain})\\.)+(?:%TLDS%))`,t.src_host_strict=t.src_host+t.src_host_terminator,t.tpl_host_fuzzy_strict=t.tpl_host_fuzzy+t.src_host_terminator,t.src_host_port_strict=t.src_host+t.src_port+t.src_host_terminator,t.tpl_host_port_fuzzy_strict=t.tpl_host_fuzzy+t.src_port+t.src_host_terminator,t.tpl_host_port_no_ip_fuzzy_strict=t.tpl_host_no_ip_fuzzy+t.src_port+t.src_host_terminator,t.tpl_host_fuzzy_test=`localhost|www\\.|\\.\\d{1,3}\\.|(?:\\.(?:%TLDS%)(?:${t.src_ZPCc}|>|$))`,t.tpl_email_fuzzy=`(^|${n}|"|\\(|${t.src_ZCc})(${t.src_email_name}@${t.tpl_host_fuzzy_strict})`,t.tpl_link_fuzzy=`(^|(?![.:/\\-_@])(?:[$+<=>^\`|｜]|${t.src_ZPCc}))((?![$+<=>^\`|｜])${t.tpl_host_port_fuzzy_strict}${t.src_path})`,t.tpl_link_no_ip_fuzzy=`(^|(?![.:/\\-_@])(?:[$+<=>^\`|｜]|${t.src_ZPCc}))((?![$+<=>^\`|｜])${t.tpl_host_port_no_ip_fuzzy_strict}${t.src_path})`,t}(e.__opts__),n=e.__tlds__.slice();function r(e){return e.replace(`%TLDS%`,t.src_tlds)}e.onCompile(),e.__tlds_replaced__||n.push(pL),n.push(t.src_xn),t.src_tlds=n.join(`|`),t.email_fuzzy=RegExp(r(t.tpl_email_fuzzy),`i`),t.email_fuzzy_global=RegExp(r(t.tpl_email_fuzzy),`ig`),t.link_fuzzy=RegExp(r(t.tpl_link_fuzzy),`i`),t.link_fuzzy_global=RegExp(r(t.tpl_link_fuzzy),`ig`),t.link_no_ip_fuzzy=RegExp(r(t.tpl_link_no_ip_fuzzy),`i`),t.link_no_ip_fuzzy_global=RegExp(r(t.tpl_link_no_ip_fuzzy),`ig`),t.host_fuzzy_test=RegExp(r(t.tpl_host_fuzzy_test),`i`);let i=[];function a(e,t){throw Error(`(LinkifyIt) Invalid schema "${e}": ${t}`)}e.__compiled__={},Object.keys(e.__schemas__).forEach(function(t){let n=e.__schemas__[t];if(n===null)return;let r={validate:null,link:null};e.__compiled__[t]=r,function(e){return cL(e)===`[object Object]`}(n)?(function(e){return cL(e)===`[object RegExp]`}(n.validate)?r.validate=function(e){return function(t,n){let r=t.slice(n);return e.test(r)?r.match(e)[0].length:0}}(n.validate):lL(n.validate)?r.validate=n.validate:a(t,n),lL(n.normalize)?r.normalize=n.normalize:n.normalize?a(t,n):r.normalize=hL()):function(e){return cL(e)===`[object String]`}(n)?i.push(t):a(t,n)}),i.forEach(function(t){e.__compiled__[e.__schemas__[t]]&&(e.__compiled__[t].validate=e.__compiled__[e.__schemas__[t]].validate,e.__compiled__[t].normalize=e.__compiled__[e.__schemas__[t]].normalize)}),e.__compiled__[``]={validate:null,normalize:hL()};let o=Object.keys(e.__compiled__).filter(function(t){return t.length>0&&e.__compiled__[t]}).map(uL).join(`|`);e.re.schema_test=RegExp(`(^|(?!_)(?:[><｜]|${t.src_ZPCc}))(${o})`,`i`),e.re.schema_search=RegExp(`(^|(?!_)(?:[><｜]|${t.src_ZPCc}))(${o})`,`ig`),e.re.schema_at_start=RegExp(`^${e.re.schema_search.source}`,`i`),e.re.pretest=RegExp(`(${e.re.schema_test.source})|(${e.re.host_fuzzy_test.source})|@`,`i`)}function _L(e,t,n,r){let i=e.slice(n,r);this.schema=t.toLowerCase(),this.index=n,this.lastIndex=r,this.raw=i,this.text=i,this.url=i}function vL(e,t){if(!(this instanceof vL))return new vL(e,t);t||function(e){return Object.keys(e||{}).reduce(function(e,t){return e||dL.hasOwnProperty(t)},!1)}(e)&&(t=e,e={}),this.__opts__=sL({},dL,t),this.__schemas__=sL({},fL,e),this.__compiled__={},this.__tlds__=mL,this.__tlds_replaced__=!1,this.re={},gL(this)}vL.prototype.add=function(e,t){return this.__schemas__[e]=t,gL(this),this},vL.prototype.set=function(e){return this.__opts__=sL(this.__opts__,e),this},vL.prototype.test=function(e){if(!e.length)return!1;let t,n;if(this.re.schema_test.test(e)){for(n=this.re.schema_search,n.lastIndex=0;(t=n.exec(e))!==null;)if(this.testSchemaAt(e,t[2],n.lastIndex))return!0}return!!(this.__opts__.fuzzyLink&&this.__compiled__[`http:`]&&e.search(this.re.host_fuzzy_test)>=0&&e.match(this.__opts__.fuzzyIP?this.re.link_fuzzy:this.re.link_no_ip_fuzzy)!==null||this.__opts__.fuzzyEmail&&this.__compiled__[`mailto:`]&&e.indexOf(`@`)>=0&&e.match(this.re.email_fuzzy)!==null)},vL.prototype.pretest=function(e){return this.re.pretest.test(e)},vL.prototype.testSchemaAt=function(e,t,n){return this.__compiled__[t.toLowerCase()]?this.__compiled__[t.toLowerCase()].validate(e,n,this):0},vL.prototype.match=function(e){let t=[],n=[],r=[],i=[],a,o,s;function c(e,t){return e?t?e.index===t.index?e.lastIndex>=t.lastIndex?e:t:e.index<t.index?e:t:e:t}if(!e.length)return null;if(this.re.schema_test.test(e))for(s=this.re.schema_search,s.lastIndex=0;(a=s.exec(e))!==null;)(o=this.testSchemaAt(e,a[2],s.lastIndex))&&n.push({schema:a[2],index:a.index+a[1].length,lastIndex:a.index+a[0].length+o});if(this.__opts__.fuzzyLink&&this.__compiled__[`http:`])for(s=this.__opts__.fuzzyIP?this.re.link_fuzzy_global:this.re.link_no_ip_fuzzy_global,s.lastIndex=0;(a=s.exec(e))!==null;)r.push({schema:``,index:a.index+a[1].length,lastIndex:a.index+a[0].length});if(this.__opts__.fuzzyEmail&&this.__compiled__[`mailto:`])for(s=this.re.email_fuzzy_global,s.lastIndex=0;(a=s.exec(e))!==null;)i.push({schema:`mailto:`,index:a.index+a[1].length,lastIndex:a.index+a[0].length});let l=[0,0,0],u=0;for(;;){let a=[n[l[0]],i[l[1]],r[l[2]]],o=c(c(a[0],a[1]),a[2]);if(!o)break;if(o===a[0]?l[0]++:o===a[1]?l[1]++:l[2]++,o.index<u)continue;let s=new _L(e,o.schema,o.index,o.lastIndex);this.__compiled__[s.schema].normalize(s,this),t.push(s),u=o.lastIndex}return t.length?t:null},vL.prototype.matchAtStart=function(e){if(!e.length)return null;let t=this.re.schema_at_start.exec(e);if(!t)return null;let n=this.testSchemaAt(e,t[2],t[0].length);if(!n)return null;let r=new _L(e,t[2],t.index+t[1].length,t.index+t[0].length+n);return this.__compiled__[r.schema].normalize(r,this),r},vL.prototype.tlds=function(e,t){return e=Array.isArray(e)?e:[e],t?this.__tlds__=this.__tlds__.concat(e).sort().filter(function(e,t,n){return e!==n[t-1]}).reverse():(this.__tlds__=e.slice(),this.__tlds_replaced__=!0),gL(this),this},vL.prototype.normalize=function(e){e.schema||(e.url=`http://${e.url}`),e.schema===`mailto:`&&!/^mailto:/i.test(e.url)&&(e.url=`mailto:${e.url}`)},vL.prototype.onCompile=function(){};var yL=0x7fffffff,bL=36,xL=1,SL=26,CL=38,wL=700,TL=72,EL=128,DL=`-`,OL=/^xn--/,kL=/[^\0-\x7F]/,AL=/[\x2E\u3002\uFF0E\uFF61]/g,jL={overflow:`Overflow: input needs wider integers to process`,"not-basic":`Illegal input >= 0x80 (not a basic code point)`,"invalid-input":`Invalid input`},ML=35,NL=Math.floor,PL=String.fromCharCode;function FL(e){throw RangeError(jL[e])}function IL(e,t){let n=e.split(`@`),r=``;n.length>1&&(r=n[0]+`@`,e=n[1]),e=e.replace(AL,`.`);let i=function(e,t){let n=[],r=e.length;for(;r--;)n[r]=t(e[r]);return n}(e.split(`.`),t).join(`.`);return r+i}function LL(e){let t=[],n=0,r=e.length;for(;n<r;){let i=e.charCodeAt(n++);if(i>=55296&&i<=56319&&n<r){let r=e.charCodeAt(n++);(r&64512)==56320?t.push(((i&1023)<<10)+(r&1023)+65536):(t.push(i),n--)}else t.push(i)}return t}var RL=e=>String.fromCodePoint(...e),zL=function(e){return e>=48&&e<58?26+(e-48):e>=65&&e<91?e-65:e>=97&&e<123?e-97:bL},eR=function(e,t){return e+22+75*(e<26)-((t!=0)<<5)},tR=function(e,t,n){let r=0;for(e=n?NL(e/wL):e>>1,e+=NL(e/t);e>455;r+=bL)e=NL(e/ML);return NL(r+36*e/(e+CL))},nR=function(e){let t=[],n=e.length,r=0,i=EL,a=TL,o=e.lastIndexOf(DL);o<0&&(o=0);for(let n=0;n<o;++n)e.charCodeAt(n)>=128&&FL(`not-basic`),t.push(e.charCodeAt(n));for(let s=o>0?o+1:0;s<n;){let o=r;for(let t=1,i=bL;;i+=bL){s>=n&&FL(`invalid-input`);let o=zL(e.charCodeAt(s++));o>=bL&&FL(`invalid-input`),o>NL((yL-r)/t)&&FL(`overflow`),r+=o*t;let c=i<=a?xL:i>=a+SL?SL:i-a;if(o<c)break;let l=bL-c;t>NL(yL/l)&&FL(`overflow`),t*=l}let c=t.length+1;a=tR(r-o,c,o==0),NL(r/c)>yL-i&&FL(`overflow`),i+=NL(r/c),r%=c,t.splice(r++,0,i)}return String.fromCodePoint(...t)},rR=function(e){let t=[];e=LL(e);let n=e.length,r=EL,i=0,a=TL;for(let n of e)n<128&&t.push(PL(n));let o=t.length,s=o;for(o&&t.push(DL);s<n;){let n=yL;for(let t of e)t>=r&&t<n&&(n=t);let c=s+1;n-r>NL((yL-i)/c)&&FL(`overflow`),i+=(n-r)*c,r=n;for(let n of e)if(n<r&&++i>yL&&FL(`overflow`),n===r){let e=i;for(let n=bL;;n+=bL){let r=n<=a?xL:n>=a+SL?SL:n-a;if(e<r)break;let i=e-r,o=bL-r;t.push(PL(eR(r+i%o,0))),e=NL(i/o)}t.push(PL(eR(e,0))),a=tR(i,c,s===o),i=0,++s}++i,++r}return t.join(``)},iR={version:`2.3.1`,ucs2:{decode:LL,encode:RL},decode:nR,encode:rR,toASCII:function(e){return IL(e,function(e){return kL.test(e)?`xn--`+rR(e):e})},toUnicode:function(e){return IL(e,function(e){return OL.test(e)?nR(e.slice(4).toLowerCase()):e})}},aR={default:{options:{html:!1,xhtmlOut:!1,breaks:!1,langPrefix:`language-`,linkify:!1,typographer:!1,quotes:`“”‘’`,highlight:null,maxNesting:100},components:{core:{},block:{},inline:{}}},zero:{options:{html:!1,xhtmlOut:!1,breaks:!1,langPrefix:`language-`,linkify:!1,typographer:!1,quotes:`“”‘’`,highlight:null,maxNesting:20},components:{core:{rules:[`normalize`,`block`,`inline`,`text_join`]},block:{rules:[`paragraph`]},inline:{rules:[`text`],rules2:[`balance_pairs`,`fragments_join`]}}},commonmark:{options:{html:!0,xhtmlOut:!0,breaks:!1,langPrefix:`language-`,linkify:!1,typographer:!1,quotes:`“”‘’`,highlight:null,maxNesting:20},components:{core:{rules:[`normalize`,`block`,`inline`,`text_join`]},block:{rules:[`blockquote`,`code`,`fence`,`heading`,`hr`,`html_block`,`lheading`,`list`,`reference`,`paragraph`]},inline:{rules:[`autolink`,`backticks`,`emphasis`,`entity`,`escape`,`html_inline`,`image`,`link`,`newline`,`text`],rules2:[`balance_pairs`,`emphasis`,`fragments_join`]}}}},oR=/^(vbscript|javascript|file|data):/,sR=/^data:image\/(gif|png|jpeg|webp);/;function cR(e){let t=e.trim().toLowerCase();return!oR.test(t)||sR.test(t)}var lR=[`http:`,`https:`,`mailto:`];function uR(e){let t=pP(e,!0);if(t.hostname&&(!t.protocol||lR.indexOf(t.protocol)>=0))try{t.hostname=iR.toASCII(t.hostname)}catch{}return eP(tP(t))}function dR(e){let t=pP(e,!0);if(t.hostname&&(!t.protocol||lR.indexOf(t.protocol)>=0))try{t.hostname=iR.toUnicode(t.hostname)}catch{}return RN(tP(t),RN.defaultChars+`%`)}function fR(e,t){if(!(this instanceof fR))return new fR(e,t);t||eF(e)||(t=e||{},e=`default`),this.inline=new oL,this.block=new kI,this.core=new mI,this.renderer=new NF,this.linkify=new vL,this.validateLink=cR,this.normalizeLink=uR,this.normalizeLinkText=dR,this.utils=zP,this.helpers=rF({},jF),this.options={},this.configure(e),t&&this.set(t)}fR.prototype.set=function(e){return rF(this.options,e),this},fR.prototype.configure=function(e){let t=this;if(eF(e)){let t=e;if(!(e=aR[t]))throw Error('Wrong `markdown-it` preset "'+t+`", check name`)}if(!e)throw Error("Wrong `markdown-it` preset, can't be empty");return e.options&&t.set(e.options),e.components&&Object.keys(e.components).forEach(function(n){e.components[n].rules&&t[n].ruler.enableOnly(e.components[n].rules),e.components[n].rules2&&t[n].ruler2.enableOnly(e.components[n].rules2)}),this},fR.prototype.enable=function(e,t){let n=[];Array.isArray(e)||(e=[e]),[`core`,`block`,`inline`].forEach(function(t){n=n.concat(this[t].ruler.enable(e,!0))},this),n=n.concat(this.inline.ruler2.enable(e,!0));let r=e.filter(function(e){return n.indexOf(e)<0});if(r.length&&!t)throw Error(`MarkdownIt. Failed to enable unknown rule(s): `+r);return this},fR.prototype.disable=function(e,t){let n=[];Array.isArray(e)||(e=[e]),[`core`,`block`,`inline`].forEach(function(t){n=n.concat(this[t].ruler.disable(e,!0))},this),n=n.concat(this.inline.ruler2.disable(e,!0));let r=e.filter(function(e){return n.indexOf(e)<0});if(r.length&&!t)throw Error(`MarkdownIt. Failed to disable unknown rule(s): `+r);return this},fR.prototype.use=function(e){let t=[this].concat(Array.prototype.slice.call(arguments,1));return e.apply(e,t),this},fR.prototype.parse=function(e,t){if(typeof e!=`string`)throw Error(`Input data should be a String`);let n=new this.core.State(e,this,t);return this.core.process(n),n.tokens},fR.prototype.render=function(e,t){return t||={},this.renderer.render(this.parse(e,t),this.options,t)},fR.prototype.parseInline=function(e,t){let n=new this.core.State(e,this,t);return n.inlineMode=!0,this.core.process(n),n.tokens},fR.prototype.renderInline=function(e,t){return t||={},this.renderer.render(this.parseInline(e,t),this.options,t)};var pR=function(){let e=new fR({html:!0,linkify:!0});e.core.ruler.push(`line`,({tokens:e})=>{for(let t of e)t.map&&t.nesting!==-1&&t.attrSet(`data-line`,String(t.map[0]))});let{escapeHtml:t}=e.utils;e.renderer.rules.html_inline=(e,n)=>mR(e[n].content)?``:t(e[n].content),e.core.ruler.push(`details`,({tokens:e})=>{for(let[t,n]of gR(e))t.meta={pairs:n}}),e.renderer.rules.html_block=(e,n)=>{let{content:r,meta:i}=e[n];if(mR(r))return``;let{pairs:a}=i,o=``,s=0;for(let{0:e,1:n,2:i,index:c}of r.matchAll(hR))a.has(c)&&(o+=`${t(r.slice(s,c))}<${n}${i.toLowerCase()}>`,s=c+e.length);return o+t(r.slice(s))},e.linkify.set({fuzzyLink:!1});let n=IN.default.default??IN.default,r={enableFencedBlocks:!0,globalGroup:!0,macros:{}};return e.core.ruler.push(`reset-macros`,()=>void(r.macros={})),n(e,r),function(e,t){let{rules:n}=e.renderer,r=n.fence;n.fence=(e,n,i,a,o)=>{let s=e[n],c=()=>r(e,n,i,a,o);if(!/^mmv3(?!\S)/.test(s.info.trim()))return c();let l=t(a);if(!l)return c();let u=l.cards.find(({line:e})=>e===s.map?.[0]);return!u||eh(u.content)!==eh(s.content)?`${no`<div class="mmv3-error">${zm(l).uncheckedBlock}</div>`.text}${c()}`:no`<div${new to(o.renderAttrs(s))}>${new to(u.html)}</div>\n`.text};let i=n.code_inline;return n.code_inline=(e,n,r,a,o)=>{let{content:s}=e[n],c=()=>i(e,n,r,a,o);if(!/^[$@]\s*\S/.test(s))return c();let l=t(a);return l?l.inlines.get(eh(s))??`${c()}${no` <span class="mmv3-error">${zm(l).unchecked}</span>`.text}`:c()},e}(e,e=>e.page)}(),mR=e=>/^\s*<!--/.test(e),hR=/<(\/?)(details|summary)>/gi;function gR(e){let t=new Map,n=[];for(let r of e){if(r.nesting===-1&&(n=n.filter(e=>e.token.level<=r.level)),r.type!==`html_block`||mR(r.content))continue;let e=new Set;t.set(r,e);for(let{index:i,1:a,2:o}of r.content.matchAll(hR)){let s=o.toLowerCase();if(!a){n.push({token:r,index:i,tag:s});continue}let c=n.findLastIndex(e=>e.tag===s&&e.token.level===r.level);c!==-1&&(t.get(n[c].token).add(n[c].index),e.add(i),n.length=c)}}return t}function _R(e,t){if(/^([a-z][a-z\d+.-]*:|\/\/)/i.test(t))return;let[n=``,r=``]=t.split(`#`,2).map(vR);return n===``?{path:e,anchor:r}:{path:fa((n.startsWith(`/`)?``:e.slice(0,e.lastIndexOf(`/`)+1))+n).replace(/^\//,``),anchor:r}}function vR(e){try{return decodeURIComponent(e)}catch{return e}}function yR({title:e,help:t,path:n,accept:r,isDanger:i,onAccept:a,onClose:o}){let s=vh(),c=y.useRef(null),l=y.useRef(null),u=y.useRef(null),[d,f]=y.useState(n??``),[p,m]=y.useState(``);return y.useLayoutEffect(()=>{if(c.current.open)return;if(c.current.showModal(),!l.current)return u.current.focus();let{value:e}=l.current;l.current.focus(),l.current.setSelectionRange(e.lastIndexOf(`/`)+1,ja(e)[0].length)},[]),Y.jsx(`dialog`,{ref:c,className:`message-box`,"aria-labelledby":`message-title`,"aria-describedby":`message-help`,onClose:o,children:Y.jsxs(`form`,{className:`p-3`,onSubmit:e=>{e.preventDefault();let t=a?.(d);t?m(t):c.current.close()},children:[Y.jsx(`h2`,{id:`message-title`,className:`h6`,children:e}),t!==void 0&&Y.jsx(`p`,{id:`message-help`,className:`message-help small text-body-secondary mb-2`,children:t}),n!==void 0&&Y.jsx(`input`,{ref:l,className:`form-control font-monospace ${p===``?``:`is-invalid`}`,"aria-labelledby":`message-title`,spellCheck:!1,autoComplete:`off`,value:d,onChange:e=>{f(e.target.value),m(``)}}),p!==``&&Y.jsx(`div`,{className:`text-danger small mt-1`,role:`alert`,children:p}),Y.jsxs(`div`,{className:`d-flex justify-content-end gap-2 mt-3`,children:[r!==void 0&&Y.jsx(`button`,{type:`button`,className:`btn btn-sm btn-outline-secondary`,onClick:()=>c.current.close(),children:s.cancel}),Y.jsx(`button`,{ref:u,className:`btn btn-sm ${i?`btn-danger`:`btn-primary`}`,children:r??s.close})]})]})})}var bR,xR=typeof document>`u`?void 0:document,SR=!!xR&&`content`in xR.createElement(`template`),CR=!!xR&&xR.createRange&&`createContextualFragment`in xR.createRange();function wR(e,t){var n=e.nodeName,r=t.nodeName,i,a;return n===r||(i=n.charCodeAt(0),a=r.charCodeAt(0),i<=90&&a>=97?n===r.toUpperCase():a<=90&&i>=97&&r===n.toUpperCase())}function TR(e,t,n){e[n]!==t[n]&&(e[n]=t[n],e[n]?e.setAttribute(n,``):e.removeAttribute(n))}var ER={OPTION:function(e,t){var n=e.parentNode;if(n){var r=n.nodeName.toUpperCase();r===`OPTGROUP`&&(n=n.parentNode,r=n&&n.nodeName.toUpperCase()),r===`SELECT`&&!n.hasAttribute(`multiple`)&&(e.hasAttribute(`selected`)&&!t.selected&&(e.setAttribute(`selected`,`selected`),e.removeAttribute(`selected`)),n.selectedIndex=-1)}TR(e,t,`selected`)},INPUT:function(e,t){TR(e,t,`checked`),TR(e,t,`disabled`),e.value!==t.value&&(e.value=t.value),t.hasAttribute(`value`)||e.removeAttribute(`value`)},TEXTAREA:function(e,t){var n=t.value;e.value!==n&&(e.value=n);var r=e.firstChild;if(r){var i=r.nodeValue;if(i==n||!n&&i==e.placeholder)return;r.nodeValue=n}},SELECT:function(e,t){if(!t.hasAttribute(`multiple`)){for(var n=-1,r=0,i=e.firstChild,a,o;i;)if((o=i.nodeName&&i.nodeName.toUpperCase())===`OPTGROUP`)a=i,(i=a.firstChild)||(i=a.nextSibling,a=null);else{if(o===`OPTION`){if(i.hasAttribute(`selected`)){n=r;break}r++}!(i=i.nextSibling)&&a&&(i=a.nextSibling,a=null)}e.selectedIndex=n}}};function DR(){}function OR(e){if(e)return e.getAttribute&&e.getAttribute(`id`)||e.id}var kR=function(e){return function(t,n,r){if(r||={},typeof n==`string`){if(t.nodeName===`#document`||t.nodeName===`HTML`){var i=n;n=xR.createElement(`html`),n.innerHTML=i}else if(t.nodeName===`BODY`){var a=n;n=xR.createElement(`html`),n.innerHTML=a;var o=n.querySelector(`body`);o&&(n=o)}else n=function(e){return e=e.trim(),SR?function(e){var t=xR.createElement(`template`);return t.innerHTML=e,t.content.childNodes[0]}(e):CR?function(e){return bR||(bR=xR.createRange()).selectNode(xR.body),bR.createContextualFragment(e).childNodes[0]}(e):function(e){var t=xR.createElement(`body`);return t.innerHTML=e,t.childNodes[0]}(e)}(n)}else n.nodeType===11&&(n=n.firstElementChild);var s=r.getNodeKey||OR,c=r.onBeforeNodeAdded||DR,l=r.onNodeAdded||DR,u=r.onBeforeElUpdated||DR,d=r.onElUpdated||DR,f=r.onBeforeNodeDiscarded||DR,p=r.onNodeDiscarded||DR,m=r.onBeforeElChildrenUpdated||DR,h=r.skipFromChildren||DR,g=r.addChild||function(e,t){return e.appendChild(t)},_=r.childrenOnly===!0,v=Object.create(null),y=[];function b(e){y.push(e)}function x(e,t){if(e.nodeType===1)for(var n=e.firstChild;n;){var r=void 0;t&&(r=s(n))?b(r):(p(n),n.firstChild&&x(n,t)),n=n.nextSibling}}function S(e,t,n){f(e)!==!1&&(t&&t.removeChild(e),p(e),x(e,n))}function C(e){if(e.nodeType===1||e.nodeType===11)for(var t=e.firstChild;t;){var n=s(t);n&&(v[n]=t),C(t),t=t.nextSibling}}C(t);function w(e){l(e);for(var t=e.firstChild;t;){var n=t.nextSibling,r=s(t);if(r){var i=v[r];i&&wR(t,i)?(t.parentNode.replaceChild(i,t),T(i,t)):w(t)}else w(t);t=n}}function T(t,n,r){var i=s(n);if(i&&delete v[i],!r){var a=u(t,n);if(a===!1||(a instanceof HTMLElement&&(t=a,C(t)),e(t,n),d(t),m(t,n)===!1))return}t.nodeName===`TEXTAREA`?ER.TEXTAREA(t,n):function(e,t){var n=h(e,t),r=t.firstChild,i=e.firstChild,a,o,l,u,d;e:for(;r;){for(u=r.nextSibling,a=s(r);!n&&i;){if(l=i.nextSibling,r.isSameNode&&r.isSameNode(i)){r=u,i=l;continue e}o=s(i);var f=i.nodeType,p=void 0;if(f===r.nodeType&&(f===1?(a?a!==o&&((d=v[a])?l===d?p=!1:(e.insertBefore(d,i),o?b(o):S(i,e,!0),i=d,o=s(i)):p=!1):o&&(p=!1),(p=p!==!1&&wR(i,r))&&T(i,r)):(f===3||f==8)&&(p=!0,i.nodeValue!==r.nodeValue&&(i.nodeValue=r.nodeValue))),p){r=u,i=l;continue e}o?b(o):S(i,e,!0),i=l}if(a&&(d=v[a])&&wR(d,r))n||g(e,d),T(d,r);else{var m=c(r);m!==!1&&(m&&(r=m),r.actualize&&(r=r.actualize(e.ownerDocument||xR)),g(e,r),w(r))}r=u,i=l}(function(e,t,n){for(;t;){var r=t.nextSibling;(n=s(t))?b(n):S(t,e,!0),t=r}})(e,i,o);var _=ER[e.nodeName];_&&_(e,t)}(t,n)}var E=t,ee=E.nodeType,te=n.nodeType;if(!_){if(ee===1)te===1?wR(t,n)||(p(t),E=function(e,t){for(var n=e.firstChild;n;){var r=n.nextSibling;t.appendChild(n),n=r}return t}(t,function(e,t){return!t||t===`http://www.w3.org/1999/xhtml`?xR.createElement(e):xR.createElementNS(t,e)}(n.nodeName,n.namespaceURI))):E=n;else if(ee===3||ee===8){if(te===ee)return E.nodeValue!==n.nodeValue&&(E.nodeValue=n.nodeValue),E;E=n}}if(E===n)p(t);else{if(n.isSameNode&&n.isSameNode(E))return;if(T(E,n,_),y)for(var ne=0,re=y.length;ne<re;ne++){var D=v[y[ne]];D&&S(D,D.parentNode,!1)}}return!_&&E!==t&&t.parentNode&&(E.actualize&&(E=E.actualize(t.ownerDocument||xR)),t.parentNode.replaceChild(E,t)),E}}(function(e,t){var n=t.attributes,r,i,a,o;if(t.nodeType!==11&&e.nodeType!==11){for(var s=n.length-1;s>=0;s--)r=n[s],i=r.name,a=r.namespaceURI,o=r.value,a?(i=r.localName||i,e.getAttributeNS(a,i)!==o&&(r.prefix===`xmlns`&&(i=r.name),e.setAttributeNS(a,i,o))):e.getAttribute(i)!==o&&e.setAttribute(i,o);for(var c=e.attributes,l=c.length-1;l>=0;l--)r=c[l],i=r.name,(a=r.namespaceURI)?(i=r.localName||i,t.hasAttributeNS(a,i)||e.removeAttributeNS(a,i)):t.hasAttribute(i)||e.removeAttribute(i)}}),AR=-1/0;function jR({check:e,path:t,line:n,dark:r,onOpen:i}){let a=vh(),o=y.use(_h),s=y.useRef(null),c=Pa(e),l=y.useMemo(()=>c&&function(e,t,n){if(!Ia(t))return`<pre><code>${pR.utils.escapeHtml(e.sources.get(t)??``)}</code></pre>`;let r=ph(e,t,n);return Ma(t)?pR.render(e.sources.get(t)??``,{page:r}):r.cards.map(({html:e})=>e).join(``)}(c,t,o),[c,t,o]);return y.useLayoutEffect(()=>{l!==void 0&&function(e,t){let n=document.createElement(`div`);n.innerHTML=t,kR(e,n,{childrenOnly:!0,onBeforeElUpdated:(e,t)=>!e.isEqualNode(t)&&(e instanceof HTMLDetailsElement&&e.open&&t.setAttribute(`open`,``),!0)})}(s.current,l)},[l]),y.useLayoutEffect(()=>{e&&n!==void 0&&function(e,t){let n=[...e.querySelectorAll(`[data-line]`)].findLast(({dataset:e})=>Number(e.line)<=t),r=n;for(let t=n?.parentElement;t&&t!==e;t=t.parentElement)t instanceof HTMLDetailsElement&&!t.open&&(r=t);e.querySelector(`.current`)?.classList.remove(`current`),r?.classList.add(`current`);let i=e.closest(`.preview-pane`);if(!r)return i.scrollTo(0,0);let{top:a,bottom:o,height:s}=i.getBoundingClientRect(),c=r.getBoundingClientRect(),l=c.height>s;(l?c.bottom>a&&c.top<o:c.top>=a&&c.bottom<=o)||r.scrollIntoView({block:l?`start`:`center`})}(s.current,n)},[e,n]),Y.jsxs(`article`,{className:`preview ${r?`vscode-dark`:``}`,"aria-busy":!e,onClick:e=>{let n=e.target.closest(`a`),r=n?.getAttribute(`href`);if(!n||typeof r!=`string`)return;let a=_R(t,r);a?(e.preventDefault(),AR=e.timeStamp,i(a.path,a.anchor)):n.target=`_blank`},onDoubleClick:({target:e,timeStamp:n})=>{if(n-AR<500)return;let r=e.closest(`[data-line]`)?.dataset.line;r!==void 0&&i(t,`L${Number(r)+1}`)},children:[l===void 0&&Y.jsx(`p`,{className:`text-body-secondary`,children:a.checking}),Y.jsx(`div`,{ref:s})]})}function MR({ref:e,language:t,theme:n,vimMode:r,lockCtrlW:i,onLanguage:a,onTheme:o,onVimMode:s,onLockCtrlW:c}){let l=vh();return Y.jsxs(`dialog`,{ref:e,className:`settings`,"aria-labelledby":`settings-title`,onClick:({target:e,currentTarget:t})=>e===t&&t.close(),children:[Y.jsxs(`form`,{method:`dialog`,className:`d-flex align-items-center px-3 py-2 border-bottom`,children:[Y.jsx(`h2`,{id:`settings-title`,className:`h6 mb-0 me-auto`,children:l.settings}),Y.jsx(`button`,{className:`btn-close`,"aria-label":l.close})]}),Y.jsxs(`div`,{className:`p-3`,children:[Y.jsx(NR,{id:`language`,title:l.languageLabel,value:t,onChange:a,options:{en:`English`,zh:`中文`,system:l.system}}),Y.jsx(NR,{id:`theme`,title:l.theme,value:n,onChange:o,options:{system:l.system,light:l.light,dark:l.dark}}),Y.jsx(PR,{id:`vim`,title:`Vim mode`,checked:r,onChange:s,children:l.vimHelp}),r&&i!==void 0&&Y.jsxs(PR,{id:`lock-ctrl-w`,title:l.lock,checked:i,onChange:c,children:[Y.jsx(`p`,{className:`mb-0`,children:l.lockHelp}),Y.jsx(`p`,{className:`mb-0`,children:l.lockFullScreen})]})]})]})}function NR({id:e,title:t,value:n,options:r,onChange:i}){return Y.jsxs(`div`,{className:`setting`,children:[Y.jsx(`label`,{htmlFor:e,className:`fw-semibold mb-1`,children:t}),Y.jsx(`select`,{id:e,className:`form-select form-select-sm w-auto`,value:n,onChange:e=>i(e.target.value),children:Object.entries(r).map(([e,t])=>Y.jsx(`option`,{value:e,children:t},e))})]})}function PR({id:e,title:t,checked:n,onChange:r,children:i}){return Y.jsxs(`div`,{className:`setting form-check`,children:[Y.jsx(`input`,{id:e,className:`form-check-input`,type:`checkbox`,"aria-describedby":`${e}-help`,checked:n,onChange:e=>r(e.target.checked)}),Y.jsx(`label`,{htmlFor:e,className:`form-check-label fw-semibold`,children:t}),Y.jsx(`div`,{id:`${e}-help`,className:`small text-body-secondary`,children:i})]})}var FR=matchMedia(`(prefers-color-scheme: dark)`);function IR(e){return FR.addEventListener(`change`,e),()=>FR.removeEventListener(`change`,e)}var LR=e=>`${e} ${e===1?`file`:`files`}`,RR={back:`← Back`,backTo:e=>`Back to ${e}`,notLocked:`Ctrl+W is not locked. Click here to enter full screen`,notLockedHelp:`Outside full screen, Ctrl+W closes the tab`,importZip:`Import ZIP`,exportZip:`Export ZIP`,notSaved:`The latest changes could not be saved in the browser (out of space, or storage is not allowed). They will be lost when you close the tab. Export a ZIP first.`,files:`Files`,newFile:`New file`,newFileHelp:`Enter a path such as ch1/a1i. Without an extension, it becomes a .mmv3.md file.`,newFileHere:`New file here`,create:`Create`,rename:`Rename or move`,renameHelp:`Includes and imports in other files are not updated. The entry in book.settings.json is.`,apply:`OK`,remove:`Delete`,removeFile:e=>`Delete "${e}"?`,removeFolder:(e,t)=>`Delete the folder "${e}" and the ${LR(t)} in it?`,removeHelp:`This cannot be undone.`,setEntry:`Set as the entry file`,unsetEntry:`Unset the entry file`,openSettings:`This is the entry file. Open the settings file`,entryNotSet:`The entry file was not changed`,errorCount:`Number of errors`,replaceFiles:e=>`Replace ${LR(e)}?`,replaceHelp:`The contents of these files will be replaced by the ones in the ZIP:`,replace:`Replace`,notImported:`No files were imported`,missingFile:e=>`There is no file named "${e}"`,invalidPath:e=>`This path cannot be used: "${e}"`,quoteInPath:`A path cannot contain "`,noFileName:`Enter a file name`,alreadyExists:e=>`"${e}" already exists`,fileAndFolder:e=>`"${e}" cannot be both a file and a folder`,unreadableZip:`This ZIP file cannot be read`,emptyZip:`The ZIP has no .mmv3, .mmv3.md or book.settings.json files`,brokenSettings:`book.settings.json is not a valid JSON object. Fix it first.`,settingsName:`The settings file must be named book.settings.json. It can only be moved to another folder.`,notText:e=>`"${e}" is not a UTF-8 text file`,noFileOpen:`Select or create a file on the left`,newBlock:`+ mmv3 block`,preview:`Preview`,checking:`Checking…`,noErrors:`No errors`,errors:(e,t)=>`${e} ${e===1?`error`:`errors`}, ${t} in this file`,checkedFrom:e=>`Checked from ${e}`,unusedEntry:e=>` (the entry file ${e} does not use this file)`,settings:`Settings`,cannotLock:`This browser cannot lock Ctrl+W`},zR={en:RR,zh:{back:`← 返回`,backTo:e=>`回到 ${e}`,notLocked:`Ctrl+W 還沒鎖定，按這裡進入全螢幕`,notLockedHelp:`不在全螢幕時，Ctrl+W 會關閉分頁`,importZip:`匯入 ZIP`,exportZip:`匯出 ZIP`,notSaved:`最新的修改存不進瀏覽器（空間不足，或瀏覽器不允許儲存），關閉分頁後會消失。請先匯出 ZIP。`,files:`檔案`,newFile:`新增檔案`,newFileHelp:`輸入路徑，例如 ch1/a1i。沒有寫副檔名時是 .mmv3.md。`,newFileHere:`在這裡新增檔案`,create:`新增`,rename:`改名或移動`,renameHelp:`其他檔案的 include 和 import 不會跟著修改，book.settings.json 裡的 entry 會。`,apply:`確定`,remove:`刪除`,removeFile:e=>`刪除「${e}」？`,removeFolder:(e,t)=>`刪除資料夾「${e}」和裡面的 ${t} 個檔案？`,removeHelp:`刪除後無法復原。`,setEntry:`設為起點`,unsetEntry:`取消起點`,openSettings:`這是起點，打開設定檔`,entryNotSet:`沒有修改起點`,errorCount:`錯誤數量`,replaceFiles:e=>`取代 ${e} 個檔案？`,replaceHelp:`這些檔案的內容會換成 ZIP 裡的：`,replace:`取代`,notImported:`沒有匯入任何檔案`,missingFile:e=>`沒有「${e}」這個檔案`,invalidPath:e=>`不能使用這個路徑：「${e}」`,quoteInPath:`路徑裡不能有 "`,noFileName:`請輸入檔名`,alreadyExists:e=>`「${e}」已經存在`,fileAndFolder:e=>`「${e}」不能同時是檔案和資料夾`,unreadableZip:`無法讀取這個 ZIP 檔`,emptyZip:`ZIP 裡沒有 .mmv3、.mmv3.md 或 book.settings.json 檔案`,brokenSettings:`book.settings.json 不是合法的 JSON object，請先修正。`,settingsName:`設定檔的檔名必須是 book.settings.json，只能移動到其他資料夾。`,notText:e=>`「${e}」不是 UTF-8 文字檔`,noFileOpen:`從左邊選擇或新增檔案`,newBlock:`+ mmv3 區塊`,preview:`預覽`,checking:`檢查中…`,noErrors:`沒有錯誤`,errors:(e,t)=>`${e} 個錯誤，這個檔案有 ${t} 個`,checkedFrom:e=>`從 ${e} 開始檢查`,unusedEntry:e=>`（起點 ${e} 沒有用到這個檔案）`,settings:`設定`,cannotLock:`這個瀏覽器無法鎖定 Ctrl+W`}};function ez(){return zR[y.use(_h)]}var tz=class extends Error{describe;constructor(e){super(e(RR)),this.describe=e}};function nz(e){let t=fa(e.trim());if(t===``||/^(\/|\.\.(\/|$))/.test(t))throw new tz(t=>t.invalidPath(e));if(t.includes(`"`))throw new tz(e=>e.quoteInPath);return t}function rz(e){return Ia(e)||ha(e)}function iz(e,t=`.mmv3.md`){if(/(^|\/)\s*$/.test(e))throw new tz(e=>e.noFileName);let n=nz(e);return rz(n)?n:n+t}function az(e,t){return e===t||e.startsWith(`${t}/`)}function oz(e,t,n){return az(e,t)?n+e.slice(t.length):e}function sz(e,t){return fz(new Map([...e,...t]))}function cz(e,t,n,r){let i=ga(e,t);if(i===void 0)return t;let[a,o]=[oz(e,n,r),oz(i,n,r)];return ga(a,t)===o?t:dz(a,t,o)}var lz=`book.settings.json`;function uz(e,t){return fz(new Map(e).set(lz,dz(lz,e.get(`book.settings.json`)??`{}`,t)))}function dz(e,t,n){let r=Mm(e,n);return`${JSON.stringify({...function(e){try{let t=JSON.parse(e);if(typeof t==`object`&&t&&!Array.isArray(t))return t}catch{}throw new tz(e=>e.brokenSettings)}(t),entry:r.startsWith(`../`)?r:`./${r}`},null,2)}
-`}function fz(e){for(let t of e.keys())for(let n=t.indexOf(`/`);n!==-1;n=t.indexOf(`/`,n+1)){let r=t.slice(0,n);if(e.has(r))throw new tz(e=>e.fileAndFolder(r))}return e}function pz(e){return e.slice(0,Math.max(0,e.lastIndexOf(`/`)))}function mz(e){let{folder:t,current:n,start:r,hasSettings:i,errors:a,onOpen:o,onStart:s,onCreate:c,onRename:l,onDelete:u}=e,d=ez();return Y.jsxs(`ul`,{className:`file-tree`,children:[t.files.map(({path:e,name:t})=>Y.jsxs(`li`,{className:`file-row ${e===n?`active`:``}`,children:[Y.jsx(`button`,{className:`file-name`,title:e,"aria-current":e===n,onClick:()=>o(e),children:Y.jsx(hz,{name:t})}),a.has(e)&&Y.jsx(`span`,{className:`badge text-bg-danger`,title:d.errorCount,children:a.get(e)}),!ha(e)&&Y.jsx(gz,{icon:`⚑`,label:e===r?i?d.openSettings:d.unsetEntry:d.setEntry,pinned:e===r,onClick:()=>s(e)}),Y.jsx(gz,{icon:`✎`,label:d.rename,onClick:()=>l(e,!1)}),Y.jsx(gz,{icon:`×`,label:d.remove,onClick:()=>u(e,!1)})]},e)),t.folders.map(t=>Y.jsx(`li`,{children:Y.jsxs(`details`,{open:!0,children:[Y.jsxs(`summary`,{className:`file-row`,children:[Y.jsxs(`span`,{className:`file-name ${[...a.keys()].some(e=>az(e,t.path))?`text-danger`:``}`,children:[t.name,`/`]}),Y.jsx(gz,{icon:`+`,label:d.newFileHere,onClick:()=>c(t.path)}),Y.jsx(gz,{icon:`✎`,label:d.rename,onClick:()=>l(t.path,!0)}),Y.jsx(gz,{icon:`×`,label:d.remove,onClick:()=>u(t.path,!0)})]}),Y.jsx(mz,{...e,folder:t})]})},t.path))]})}function hz({name:e}){let[t,n]=ja(e);return Y.jsxs(Y.Fragment,{children:[t,Y.jsx(`span`,{className:`opacity-50`,children:n})]})}function gz({icon:e,label:t,pinned:n,onClick:r}){return Y.jsx(`button`,{className:`file-action ${n?`pinned`:``}`,title:t,"aria-label":t,onClick:r,children:e})}var _z=`# 記號與公理
+`}function fz(e){for(let t of e.keys())for(let n=t.indexOf(`/`);n!==-1;n=t.indexOf(`/`,n+1)){let r=t.slice(0,n);if(e.has(r))throw new tz(e=>e.fileAndFolder(r))}return e}function pz(e){return e.slice(0,Math.max(0,e.lastIndexOf(`/`)))}function mz(e){let{folder:t,current:n,start:r,hasSettings:i,errors:a,onOpen:o,onStart:s,onCreate:c,onRename:l,onDelete:u}=e,d=ez();return Y.jsxs(`ul`,{className:`file-tree`,children:[t.files.map(({path:e,name:t})=>Y.jsxs(`li`,{className:`file-row ${e===n?`active`:``}`,children:[Y.jsx(`button`,{className:`file-name`,title:e,"aria-current":e===n,onClick:()=>o(e),children:Y.jsx(hz,{name:t})}),a.has(e)&&Y.jsx(`span`,{className:`badge text-bg-danger`,title:d.errorCount,children:a.get(e)}),!ha(e)&&Y.jsx(gz,{icon:`⚑`,label:e===r?i?d.openSettings:d.unsetEntry:d.setEntry,pinned:e===r,onClick:()=>s(e)}),Y.jsx(gz,{icon:`✎`,label:d.rename,onClick:()=>l(e,!1)}),Y.jsx(gz,{icon:`×`,label:d.remove,onClick:()=>u(e,!1)})]},e)),t.folders.map(t=>Y.jsx(`li`,{children:Y.jsxs(`details`,{open:!0,children:[Y.jsxs(`summary`,{className:`file-row`,children:[Y.jsxs(`span`,{className:`file-name ${[...a.keys()].some(e=>az(e,t.path))?`text-danger`:``}`,children:[t.name,`/`]}),Y.jsx(gz,{icon:`+`,label:d.newFileHere,onClick:()=>c(t.path)}),Y.jsx(gz,{icon:`✎`,label:d.rename,onClick:()=>l(t.path,!0)}),Y.jsx(gz,{icon:`×`,label:d.remove,onClick:()=>u(t.path,!0)})]}),Y.jsx(mz,{...e,folder:t})]})},t.path))]})}function hz({name:e}){let[t,n]=ja(e);return Y.jsxs(Y.Fragment,{children:[t,Y.jsx(`span`,{className:`opacity-50`,children:n})]})}function gz({icon:e,label:t,pinned:n,onClick:r}){return Y.jsx(`button`,{className:`file-action ${n?`pinned`:``}`,title:t,"aria-label":t,onClick:r,children:e})}var _z=`{
+  "entry": "./entry.mmv3.md"
+}`,vz=`# mmv3 tutorial
 
-命題的型別是 \`wff\`，公式中以藍色表示：
+Welcome!
+
+*mmv3* is a language for writing mathematics so precisely
+that a computer can check every single step.
+In mmv3, we focus on **types**, **symbols** and **statements**.
+
+Nothing is built in: mmv3 does not know what a number is,
+nor what "equal" means, until we say so.
+In this book we start from an empty language,
+and by the last page we will have proved that $2 + 2 = 4$.
+
+## How to use this book
+
+Each page of this book is a file, where the text is mixed with blocks of mmv3 code.
+Every block is checked, so what you read is what mmv3 accepts.
+
+- In **mmv3-game**, the proofs are left blank as \`qed: ;\`.
+  Replace it with your own proof, then press **Submit** to add the theorem
+  to the *environment*, the collection of everything you can use.
+  The pages without theorems are only for reading.
+- In **mmv3-web** or **VS Code**, the proofs are already written.
+  Try not to look at them! Delete a proof, write your own,
+  and the preview tells you whether it is correct.
+
+In both mmv3-game and mmv3-web, the editor starts in Vim mode.
+If you have never used Vim, turn it off in **Settings** first,
+or you will not be able to type normally.
+
+Your proof does not need to be the same as the one in the book.
+If mmv3 accepts it, it is a proof.
+
+## Contents
+
+First, we learn how to write down mathematical sentences,
+and choose the ones we want to start with.
+
+\`\`\`mmv3
+include "./src/00-symbols/chapter.mmv3.md";
+include "./src/01-axioms/chapter.mmv3.md";
+\`\`\`
+
+Then the real journey begins: proving theorems.
+
+\`\`\`mmv3
+include "./src/02-theorems/chapter.mmv3.md";
+include "./src/03-numbers/chapter.mmv3.md";
+\`\`\`
+
+Finally, a summary, and some ideas for what to do after this book.
+
+\`\`\`mmv3
+include "./src/04-next.mmv3.md";
+\`\`\`
+`,yz=`# Types
+
+Like in most programming languages, everything we write in mmv3 comes with a *type*.
+Types tell us which sentences make sense:
+$x + y$ makes sense if $x$ and $y$ are numbers,
+but $(x = y) + z$ does not, as $x = y$ is not a number.
+
+mmv3 has no default types: all types are user-defined.
+To declare a type, we write
+
+\`\`\`text
+type <name> <colorcode>;
+\`\`\`
+
+where
+
+- \`<name>\` is the identifier of the type;
+- \`<colorcode>\` is the display color of the variables of this type.
+
+This book is about natural numbers, so here is our first type:
+
+\`\`\`mmv3
+type num #ff0000;
+\`\`\`
+
+From now on, the variables standing for numbers are shown in red.
+`,bz=`# Symbols
+
+## Operators
+
+To declare an operator, we write
+
+\`\`\`text
+<type> <name>(<type>, <type>, ...) = "<display>";
+\`\`\`
+
+A symbol is like a function in C:
+the types of the parameters are fixed, and the return type is fixed too.
+
+- The first \`<type>\` is the return type.
+- \`<name>\` is the identifier, which we use when writing sentences.
+- The types in the parentheses are the types of the parameters.
+- \`<display>\` is the $\\LaTeX$ code for displaying the symbol.
+  In the code, \` $0\` is the place of the first argument,
+  \` $1\` is the place of the second argument, and so on.
+
+Let's declare the number $0$, the *successor* (the next number after a number),
+and the addition:
+
+\`\`\`mmv3
+num 0() = "0";
+num suc(num) = "s ( $0 )";
+num add(num, num) = "( $0 + $1 )";
+\`\`\`
+
+Here \`0\` has no parameters, \`suc\` turns a number into a number,
+and \`add\` turns two numbers into a number.
+
+The display only affects how a sentence looks.
+For instance, no brackets are added for you:
+the ones around \`$add x y\` come from the display of \`add\`.
+
+## Variables
+
+To declare a variable, we put \`var\` in front:
+
+\`\`\`text
+var <type> <name>() = "<display>";
+\`\`\`
+
+Only a symbol with 0 parameters can be declared as a variable.
+
+\`\`\`mmv3
+var num x() = "x";
+var num y() = "y";
+var num z() = "z";
+\`\`\`
+
+The symbols \`0\` and \`x\` are declared in almost the same way:
+both of them are numbers without parameters.
+But variables play an important role in theorem proving,
+since substitution works on variables only:
+$x$ may stand for any number, while $0$ is always $0$.
+
+## Equality
+
+Now we want to express that two numbers are equal.
+What is the return type of $=$?
+The sentence $x = y$ is not a number, so we need another type.
 
 \`\`\`mmv3
 type wff #0000ff;
 
-var wff ph() = "\\varphi";
-var wff ps() = "\\psi";
-var wff ch() = "\\chi";
+wff eq(num, num) = "$0 = $1";
 \`\`\`
 
-唯一的連接詞是蘊涵 \`$imp ph ps\`，讀作「如果 \`$ph\` 則 \`$ps\`」：
+The name \`wff\` stands for "well-formed formula".
+It is the type of the sentences that claim something, such as \`$eq x y\`.
+`,xz=`# Sentences
+
+A **sentence** is a tree, where each vertex is assigned a symbol.
+For any vertex,
+
+- the number of children is equal to the number of parameters of its symbol;
+- the return type of the symbol on each child
+  matches the type of the corresponding parameter.
+
+For example, this is the tree of \`$eq add x y z\`:
+
+\`\`\`text
+      eq
+     /  \\
+   add   z
+  /   \\
+ x     y
+\`\`\`
+
+## Writing a tree
+
+We use *pre-order traversal* to write down a tree:
+first the symbol itself, then its children from left to right.
+So the tree above is written as \`eq add x y z\`.
+
+There is only one way to read it back,
+because every symbol knows how many children it has:
+\`eq\` needs two children, the first one starts with \`add\`,
+which takes \`x\` and \`y\`, so \`z\` must be the second child of \`eq\`.
+
+## Brackets
+
+Brackets can be added without affecting the meaning,
+but a pair of brackets must enclose a whole subtree.
+Use them whenever they make a sentence easier to read.
+
+| We write | The same, with brackets | Displayed as |
+|---|---|---|
+| \`eq x y\` | \`eq x y\` | \`$eq x y\` |
+| \`eq add x y z\` | \`eq (add x y) z\` | \`$eq add x y z\` |
+| \`eq add suc 0 suc 0 suc suc 0\` | \`eq (add (suc 0) (suc 0)) (suc (suc 0))\` | \`$eq add suc 0 suc 0 suc suc 0\` |
+
+These are **not** sentences:
+
+- \`(eq add) x y z\`: the brackets do not enclose a subtree.
+- \`eq add x y\`: the second child of \`eq\` is missing.
+- \`add eq x y z\`: the first child of \`add\` must be a \`num\`, but \`eq x y\` is a \`wff\`.
+
+## Exercise
+
+How do we write these sentences in mmv3? Think about it before opening the answers.
+
+1. $0 = x + y$
+2. $s(x) = x + s(0)$
+3. $(x + y) + z = x + (y + z)$
+
+<details>
+<summary>Answers</summary>
+
+1. \`eq 0 add x y\`
+2. \`eq suc x add x suc 0\`
+3. \`eq add add x y z add x add y z\`, or \`eq (add (add x y) z) (add x (add y z))\`
+
+</details>
+`,Sz=`# Symbols and sentences
+
+Observe some mathematical sentences in our everyday life:
+
+$$x = x$$
+$$x + 0 = x$$
+$$((\\varphi \\wedge \\psi) \\rightarrow \\varphi)$$
+
+We use various symbols to express mathematical concepts,
+like $x$, $0$, $+$, $=$, $\\varphi$, $\\wedge$ and so on.
+These symbols follow specific rules to compose meaningful sentences.
+
+In general, we can classify the symbols into 2 disjoint categories:
+
+- **variables**, like $x$, $\\varphi$ and $\\psi$;
+- **operators**, like $+$, $=$, $\\wedge$ and $\\rightarrow$.
+  We also count $0$ as an operator, one that operates on nothing.
+
+The key difference is that we can *substitute* variables with something else,
+to describe a specific situation.
+For example, if we replace the variable $x$ in the sentence $x = x$ with $39$,
+we get another sentence $39 = 39$.
+
+mmv3 is the language implementing the rules of substitution.
+In this chapter, we declare the types and symbols we need, and compose sentences with them.
 
 \`\`\`mmv3
-wff imp(wff, wff) = "( $0 \\rightarrow $1 )";
+include "./00-types.mmv3.md";
+include "./01-symbols.mmv3.md";
+include "./02-sentences.mmv3.md";
+\`\`\`
+`,Cz=`# Syntax of axioms
+
+To declare an axiom, we write
+
+\`\`\`text
+axiom <name>(<distinct variables>) {
+  <hypothesis>,
+  <hypothesis>,
+  ...
+} = <conclusion>;
 \`\`\`
 
-- 肯定前件（modus ponens）：
+where
 
-  \`\`\`mmv3
-  axiom ax-mp() {
-    ph,
-    imp ph ps,
-  } = ps;
-  \`\`\`
+- \`<name>\` is the identifier, which we use when citing the axiom.
+  It may contain letters, digits, \`-\`, \`_\` and \`.\`,
+  and two axioms cannot have the same name.
+- \`<distinct variables>\` is always empty in this book,
+  but the parentheses are still needed.
+  You will find what they are for on [the last page](../04-next.mmv3.md).
+- Each \`<hypothesis>\` is a sentence. They are separated by commas,
+  and the comma after the last one is optional.
+- \`<conclusion>\` is a sentence, too.
 
-- 兩個公理：
+## Examples
 
-  \`\`\`mmv3
-  axiom ax-1() {} = imp ph (imp ps ph);
-  axiom ax-2() {} = imp (imp ph (imp ps ch)) (imp (imp ph ps) (imp ph ch));
-  \`\`\`
-`,vz='# 命題邏輯\n\n不管打開哪個檔案，都從這裡開始檢查整本書。這是由 `book.settings.json` 指定的，裡面也列出了可以使用的 macro。\n\n先介紹記號和公理：\n\n```mmv3\ninclude "./preface.mmv3.md", "./base.mmv3.md";\n```\n\n接著是兩章，目標是證明 `@syl`。第 2 章的檔案是 `.mmv3`，兩種格式可以混用：\n\n```mmv3\ninclude "./ch1/chapter.mmv3.md";\ninclude "./ch2/syl.mmv3";\n```\n',yz=`{
-  "entry": "./book.mmv3.md",
-  "macros": {
-    "inference": { "imp": "imp", "mp": "ax-mp" },
-    "deduction": { "imp": "imp", "syl": "syl", "variables": ["ph", "ps", "ch"] }
-  }
-}
-`,bz=`# 第 1 章：前提的加入與分配
+Suppose we want to say: if $x = 0$ and $y = 0$, then $x + y = 0$.
+There are two hypotheses and one conclusion:
+
+\`\`\`text
+axiom add.both.0() {
+  eq x 0,
+  eq y 0,
+} = eq add x y 0;
+\`\`\`
+
+If there are no hypotheses, we leave the braces empty.
+The following axiom says that $x + y = y + x$ always holds:
+
+\`\`\`text
+axiom add.comm() {} = eq add x y add y x;
+\`\`\`
+
+Spaces and line breaks don't matter, so a short axiom can be written in one line.
+Everything from \`//\` to the end of the line is a comment, which mmv3 ignores.
+
+The two axioms above are only examples. We are not going to use them in this book.
+
+## Common mistakes
+
+| We write | What is wrong |
+|---|---|
+| \`axiom a = eq x x;\` | \`()\` and \`{}\` are needed, even if they are empty. |
+| \`axiom a() { eq x 0 eq y 0 } = …;\` | The comma between the hypotheses is missing. |
+| \`axiom a() {} = eq x x\` | The semicolon at the end is missing. |
+
+## Exercise
+
+How do we write this axiom?
+If $x + z = y + z$, then $x = y$.
+
+<details>
+<summary>Answer</summary>
+
+\`\`\`text
+axiom add.cancel() {
+  eq add x z add y z,
+} = eq x y;
+\`\`\`
+
+</details>
+`,wz=`# Equality
+
+What do we expect from the symbol $=$? At least the following:
+
+- everything is equal to itself;
+- if $x = y$, then $y = x$;
+- if $x = y$ and $y = z$, then $x = z$.
+
+They are called *reflexivity*, *symmetry* and *transitivity*.
+In mmv3, we write
 
 \`\`\`mmv3
-include
-  "./id.mmv3.md",
-  "./inference.mmv3.md";
-\`\`\`
-`,xz=`## 同一律
+axiom eq.self() {} = eq x x;
 
-只用 \`@ax-1\` 和 \`@ax-2\` 就能證明 \`$imp ph ph\`。
+axiom eq.sym() {
+  eq x y,
+} = eq y x;
+
+axiom eq.trans() {
+  eq x y,
+  eq y z,
+} = eq x z;
+\`\`\`
+
+\`@eq.self\` has no hypotheses, so \`$eq x x\` holds without any condition.
+\`@eq.sym\` has one hypothesis, and \`@eq.trans\` has two.
+
+The variables stand for any number, so \`@eq.self\` is not only about \`$x\`:
+it also covers \`$eq 0 0\`, \`$eq add x y add x y\` and so on.
+
+## Choose your axioms carefully
+
+mmv3 never judges an axiom.
+It would happily accept this one, without knowing that it is nonsense:
+
+\`\`\`text
+axiom oops() {} = eq 0 suc 0;
+\`\`\`
+
+mmv3 only guarantees that the theorems follow from the axioms.
+Whether the axioms are reasonable is up to us.
+`,Tz=`# Addition
+
+How do we explain addition to someone who only knows
+the number $0$ and the successor $s$?
+Two rules are enough:
+
+- adding $0$ changes nothing;
+- adding the next number of $y$ gives the next number of the sum.
 
 \`\`\`mmv3
-theorem id() {} = imp ph ph: by {
-  0: ax-2[ph: ph, ps: imp ph ph, ch: ph];
-  1: ax-1[ph: ph, ps: imp ph ph];
-  2: ax-mp @1 @0;
-  3: ax-1[ph: ph, ps: ph];
-  qed: ax-mp @3 @2;
+axiom add.0() {} = eq add x 0 x;
+axiom add.suc() {} = eq add x suc y suc add x y;
+\`\`\`
+
+That is, \`$eq add x 0 x\` and \`$eq add x suc y suc add x y\`.
+
+Every natural number is either $0$ or the successor of another number,
+so we can always calculate a sum
+by applying the second rule again and again,
+until the first rule finishes the job:
+
+$$
+\\begin{aligned}
+x + s(s(0)) &= s(x + s(0)) \\\\
+&= s(s(x + 0)) \\\\
+&= s(s(x))
+\\end{aligned}
+$$
+
+There is something hidden in the last two steps, though:
+we replaced a part *inside* $s(\\dots)$.
+Are we allowed to do that? See the next page.
+`,Ez=`# Exercise: more axioms
+
+For mmv3, $=$ is just a symbol with two parameters.
+It does not know that equal things can replace each other,
+so we have to say that, too.
+
+Try to write the following axioms by yourself, then compare them with the answers:
+
+- \`eq.suc\`: if $x = y$, then $s(x) = s(y)$.
+- \`eq.suc.r\`: if $s(x) = s(y)$, then $x = y$.
+- \`eq.add.l\`: if $x = y$, then $z + x = z + y$.
+- \`eq.add.r\`: if $x = y$, then $x + z = y + z$.
+
+<details>
+<summary>Answers</summary>
+
+\`\`\`mmv3
+axiom eq.suc() {
+  eq x y,
+} = eq suc x suc y;
+
+axiom eq.suc.r() {
+  eq suc x suc y,
+} = eq x y;
+
+axiom eq.add.l() {
+  eq x y,
+} = eq add z x add z y;
+
+axiom eq.add.r() {
+  eq x y,
+} = eq add x z add y z;
+\`\`\`
+
+</details>
+
+\`@eq.suc\`, \`@eq.add.l\` and \`@eq.add.r\` allow us to replace a part inside a symbol.
+\`@eq.suc.r\` is \`@eq.suc\` in the *reversed* direction:
+different numbers never have the same successor.
+
+These four axioms are part of the book, so you can use them from now on.
+`,Dz=`# Axioms
+
+We can write sentences now, but we cannot say yet which of them hold.
+This is the job of a **statement**, which consists of
+
+- some **hypotheses** (maybe none), each of which is a sentence;
+- a **conclusion**, which is also a sentence.
+
+It reads: if all the hypotheses hold, then the conclusion holds.
+
+An **axiom** is a statement without a proof.
+We simply accept it, and everything else is derived from the axioms.
+
+In this chapter, we learn the syntax of axioms,
+and write down the axioms of equality and addition.
+
+\`\`\`mmv3
+include "./00-syntax.mmv3.md";
+include "./01-equality.mmv3.md";
+include "./02-addition.mmv3.md";
+include "./03-exercise.mmv3.md";
+\`\`\`
+`,Oz=`# Syntax of theorems
+
+To declare a theorem, we write
+
+\`\`\`text
+theorem <name>(<distinct variables>) {
+  <hypothesis>,
+  <hypothesis>,
+  ...
+} = <conclusion>: by {
+  <line>
+  <line>
+  ...
 }
 \`\`\`
-`,Sz="## 公理的推論形式\n\n已經成立的命題，可以加上任何前提。由 `@ax-1` 得到：\n\n```mmv3\ntheorem a1i() { ph } = imp ps ph: by {\n  0: ax-1[..];\n  qed: ax-mp !0 @0;\n}\n```\n\n由 `@ax-2` 也能用同樣的方法，把前提分配到蘊涵的兩邊。證明的寫法完全相同，所以不用再寫一次，用 `inference` 產生：\n\n```mmv3\nderive a2i = inference ax-2;\n```\n\n之後會用這兩個定理證明 `@syl`。\n",Cz=`// 三段論：只用到第 1 章的定理，不需要寫 import
-theorem syl() { imp ph ps, imp ps ch } = imp ph ch: by {
-  0: a1i[ps: ph] !1;
-  1: a2i @0;
-  qed: ax-mp !0 @1;
-}
 
-// 有了 syl，就能產生帶有前提的形式：{ imp ph ps } = imp ph (imp ch ps)
-derive a1d = deduction ax-1;
-`,wz="# 前言\n\n這個檔案沒有任何 `mmv3` 區塊，只有說明。下面的範例不會檢查，因為語言是 `text`：\n\n```text\ntheorem 名稱() { 前提 } = 結論: by { 證明 }\n```\n",Tz=`mmv3:file:`,Ez=`mmv3:start`,Dz={files:new Map,start:void 0,saved:!0},Oz=new Set,kz=new Set,Az=function(){let e=Fz(Ez);if(e===void 0)return;let t=new Map;for(let e of Object.keys(localStorage))e.startsWith(Tz)&&t.set(e.slice(10),localStorage.getItem(e));return{files:t,start:e||void 0,saved:!0}}();Az?Dz=Az:(Oz.add(Ez),jz(()=>({files:new Map(Object.entries(Object.assign({"./example/base.mmv3.md":_z,"./example/book.mmv3.md":vz,"./example/book.settings.json":yz,"./example/ch1/chapter.mmv3.md":bz,"./example/ch1/id.mmv3.md":xz,"./example/ch1/inference.mmv3.md":Sz,"./example/ch2/syl.mmv3":Cz,"./example/preface.mmv3.md":wz})).map(([e,t])=>[e.slice(10),t]))}))),window.addEventListener(`storage`,({key:e,newValue:t})=>{if(e===Ez&&Pz({...Dz,start:t||void 0}),!e?.startsWith(Tz))return;let n=new Map(Dz.files);t===null?n.delete(e.slice(10)):n.set(e.slice(10),t),Pz({...Dz,files:n})});function jz(e){let t=Dz,n={...t,...e(t)},r=new Set(Oz);for(let e of t.files.keys())n.files.has(e)||r.add(Tz+e);for(let[e,i]of n.files)t.files.get(e)!==i&&r.add(Tz+e);t.start!==n.start&&r.add(Ez);for(let e of r)Iz(e,e===Ez?n.start??``:n.files.get(e.slice(10)))?Oz.delete(e):Oz.add(e);Pz({...n,saved:Oz.size===0})}function Mz(e,t){let[n,r]=y.useState(()=>Fz(`mmv3:${e}`)??t);return y.useEffect(()=>void Iz(`mmv3:${e}`,n),[e,n]),[n,r]}function Nz(e){return kz.add(e),()=>kz.delete(e)}function Pz(e){Dz=e;for(let e of kz)e()}function Fz(e){try{return localStorage.getItem(e)??void 0}catch{}}function Iz(e,t){try{return t===void 0?localStorage.removeItem(e):localStorage.setItem(e,t),!0}catch{return!1}}var Lz=Uint8Array,Rz=Uint16Array,zz=Int32Array,eB=new Lz([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),tB=new Lz([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),nB=new Lz([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),rB=function(e,t){for(var n=new Rz(31),r=0;r<31;++r)n[r]=t+=1<<e[r-1];for(var i=new zz(n[30]),r=1;r<30;++r)for(var a=n[r];a<n[r+1];++a)i[a]=a-n[r]<<5|r;return{b:n,r:i}},iB=rB(eB,2),aB=iB.b,oB=iB.r;aB[28]=258,oB[258]=28;for(var sB=rB(tB,0),cB=sB.b,lB=sB.r,uB=new Rz(32768),dB=0;dB<32768;++dB){var fB=(dB&43690)>>1|(dB&21845)<<1;fB=(fB&52428)>>2|(fB&13107)<<2,fB=(fB&61680)>>4|(fB&3855)<<4,uB[dB]=((fB&65280)>>8|(fB&255)<<8)>>1}for(var pB=(function(e,t,n){for(var r=e.length,i=0,a=new Rz(t);i<r;++i)e[i]&&++a[e[i]-1];var o=new Rz(t);for(i=1;i<t;++i)o[i]=o[i-1]+a[i-1]<<1;var s;if(n){s=new Rz(1<<t);var c=15-t;for(i=0;i<r;++i)if(e[i])for(var l=i<<4|e[i],u=t-e[i],d=o[e[i]-1]++<<u,f=d|(1<<u)-1;d<=f;++d)s[uB[d]>>c]=l}else for(s=new Rz(r),i=0;i<r;++i)e[i]&&(s[i]=uB[o[e[i]-1]++]>>15-e[i]);return s}),mB=new Lz(288),dB=0;dB<144;++dB)mB[dB]=8;for(var dB=144;dB<256;++dB)mB[dB]=9;for(var dB=256;dB<280;++dB)mB[dB]=7;for(var dB=280;dB<288;++dB)mB[dB]=8;for(var hB=new Lz(32),dB=0;dB<32;++dB)hB[dB]=5;var gB=pB(mB,9,0),_B=pB(mB,9,1),vB=pB(hB,5,0),yB=pB(hB,5,1),bB=function(e){for(var t=e[0],n=1;n<e.length;++n)e[n]>t&&(t=e[n]);return t},xB=function(e,t,n){var r=t/8|0;return(e[r]|e[r+1]<<8)>>(t&7)&n},SB=function(e,t){var n=t/8|0;return(e[n]|e[n+1]<<8|e[n+2]<<16)>>(t&7)},CB=function(e){return(e+7)/8|0},wB=function(e,t,n){return(t==null||t<0)&&(t=0),(n==null||n>e.length)&&(n=e.length),new Lz(e.subarray(t,n))},TB=[`unexpected EOF`,`invalid block type`,`invalid length/literal`,`invalid distance`,`stream finished`,`no stream handler`,,`no callback`,`invalid UTF-8 data`,`invalid extra field`,`date not in range 1980-2099`,`filename too long`,`stream finishing`,`invalid zip data`,`comment too long`],EB=function(e,t,n){var r=Error(t||TB[e]);if(r.code=e,Error.captureStackTrace&&Error.captureStackTrace(r,EB),!n)throw r;return r},DB=function(e,t,n,r){var i=e.length,a=r?r.length:0,o=i*8,s=!n,c=t.i,l=s||c!=2,u=t.f||0,d=t.p||0,f=t.b||0,p=t.l,m=t.d,h=t.m,g=t.n;if(!i||u&&!p)return s?new Lz(0):n.subarray(0,t.b||0);s&&(n=new Lz(i*3));var _=function(e){var t=n.length;if(e>t){var r=new Lz(Math.max(t*2,e));r.set(n),n=r}};do{if(!p){u=xB(e,d,1);var v=xB(e,d+1,3);if(d+=3,!v){var y=CB(d)+4,b=e[y-4]|e[y-3]<<8,x=y+b;if(x>i){c&&EB(0);break}l&&_(f+b),n.set(e.subarray(y,Math.min(x,y+n.length-f)),f),t.b=f+=b,t.p=d=x*8,t.f=u;continue}if(v==1)p=_B,m=yB,h=9,g=5;else if(v==2){var S=xB(e,d,31)+257,C=xB(e,d+10,15)+4,w=S+xB(e,d+5,31)+1;d+=14;for(var T=new Lz(w),E=new Lz(19),ee=0;ee<C;++ee)E[nB[ee]]=xB(e,d+ee*3,7);d+=C*3;for(var te=bB(E),ne=(1<<te)-1,re=pB(E,te,1),ee=0;ee<w;){var D=re[xB(e,d,ne)];d+=D&15;var y=D>>4;if(y<16)T[ee++]=y;else{var O=0,ie=0;for(y==16?(ie=3+xB(e,d,3),d+=2,O=T[ee-1]):y==17?(ie=3+xB(e,d,7),d+=3):y==18&&(ie=11+xB(e,d,127),d+=7);ie--;)T[ee++]=O}}var ae=T.subarray(0,S),oe=T.subarray(S);h=bB(ae),g=bB(oe),p=pB(ae,h,1),m=pB(oe,g,1)}else EB(1);if(d>o){c&&EB(0);break}}l&&_(f+131072);for(var se=(1<<h)-1,ce=(1<<g)-1,le=d;;le=d){var O=p[SB(e,d)&se],k=O>>4;if((d+=O&15)>o){c&&EB(0);break}if(O||EB(2),k<256)n[f++]=k;else if(k==256){le=d,p=null;break}else{var ue=k-254;if(k>264){var ee=k-257,de=eB[ee];ue=xB(e,d,(1<<de)-1)+aB[ee],d+=de}var fe=m[SB(e,d)&ce],pe=fe>>4;fe||EB(3),d+=fe&15;var oe=cB[pe];if(pe>3){var de=tB[pe];oe+=SB(e,d)&(1<<de)-1,d+=de}if(d>o){c&&EB(0);break}l&&_(f+131072);var me=f+ue;if(f<oe){var he=a-oe,ge=Math.min(oe,me);for(he+f<0&&EB(3);f<ge;++f)n[f]=r[he+f]}for(;f<me;++f)n[f]=n[f-oe]}}t.l=p,t.p=le,t.b=f,t.f=u,p&&(u=1,t.m=h,t.d=m,t.n=g)}while(!u&&(l||f<n.length));return f!=n.length&&s?wB(n,0,f):n.subarray(0,f)},OB=function(e,t,n){n<<=t&7;var r=t/8|0;e[r]|=n,e[r+1]|=n>>8},kB=function(e,t,n){n<<=t&7;var r=t/8|0;e[r]|=n,e[r+1]|=n>>8,e[r+2]|=n>>16},AB=function(e,t){for(var n=[],r=0;r<e.length;++r)e[r]&&n.push({s:r,f:e[r]});var i=n.length,a=n.slice();if(i<=1){var o=i&&n[0].s,s=new Lz(o+1);return s[o]=1,{t:s,l:1}}n.sort(function(e,t){return e.f-t.f}),n.push({s:-1,f:25001});var c=n[0],l=n[1],u=0,d=1,f=2;for(n[0]={s:-1,f:c.f+l.f,l:c,r:l};d!=i-1;)c=n[n[u].f<n[f].f?u++:f++],l=n[u!=d&&n[u].f<n[f].f?u++:f++],n[d++]={s:-1,f:c.f+l.f,l:c,r:l};for(var p=a[0].s,r=1;r<i;++r)a[r].s>p&&(p=a[r].s);var m=new Rz(p+1),h=jB(n[d-1],m,0);if(h>t){var r=0,g=0,_=h-t,v=1<<_;for(a.sort(function(e,t){return m[t.s]-m[e.s]||e.f-t.f});r<i;++r){var y=a[r].s;if(m[y]>t)g+=v-(1<<h-m[y]),m[y]=t;else break}for(g>>=_;g>0;){var b=a[r].s;m[b]<t?g-=1<<t-m[b]++-1:++r}for(;r>=0&&g;--r){var x=a[r].s;m[x]==t&&(--m[x],++g)}h=t}return{t:new Lz(m),l:h}},jB=function(e,t,n){return e.s==-1?Math.max(jB(e.l,t,n+1),jB(e.r,t,n+1)):t[e.s]=n},MB=function(e){for(var t=e.length;t&&!e[--t];);for(var n=new Rz(++t),r=0,i=e[0],a=1,o=function(e){n[r++]=e},s=1;s<=t;++s)if(e[s]==i&&s!=t)++a;else{if(!i&&a>2){for(;a>138;a-=138)o(32754);a>2&&(o(a>10?a-11<<5|28690:a-3<<5|12305),a=0)}else if(a>3){for(o(i),--a;a>6;a-=6)o(8304);a>2&&(o(a-3<<5|8208),a=0)}for(;a--;)o(i);a=1,i=e[s]}return{c:n.subarray(0,r),n:t}},NB=function(e,t){for(var n=0,r=0;r<t.length;++r)n+=e[r]*t[r];return n},PB=function(e,t,n){var r=n.length,i=CB(t+2);e[i]=r,e[i+1]=r>>8,e[i+2]=e[i]^255,e[i+3]=e[i+1]^255;for(var a=0;a<r;++a)e[i+a+4]=n[a];return(i+4+r)*8},FB=function(e,t,n,r,i,a,o,s,c,l,u){OB(t,u++,n),++i[256];for(var d=AB(i,15),f=d.t,p=d.l,m=AB(a,15),h=m.t,g=m.l,_=MB(f),v=_.c,y=_.n,b=MB(h),x=b.c,S=b.n,C=new Rz(19),w=0;w<v.length;++w)++C[v[w]&31];for(var w=0;w<x.length;++w)++C[x[w]&31];for(var T=AB(C,7),E=T.t,ee=T.l,te=19;te>4&&!E[nB[te-1]];--te);var ne=l+5<<3,re=NB(i,mB)+NB(a,hB)+o,D=NB(i,f)+NB(a,h)+o+14+3*te+NB(C,E)+2*C[16]+3*C[17]+7*C[18];if(c>=0&&ne<=re&&ne<=D)return PB(t,u,e.subarray(c,c+l));var O,ie,ae,oe;if(OB(t,u,1+(D<re)),u+=2,D<re){O=pB(f,p,0),ie=f,ae=pB(h,g,0),oe=h;var se=pB(E,ee,0);OB(t,u,y-257),OB(t,u+5,S-1),OB(t,u+10,te-4),u+=14;for(var w=0;w<te;++w)OB(t,u+3*w,E[nB[w]]);u+=3*te;for(var ce=[v,x],le=0;le<2;++le)for(var k=ce[le],w=0;w<k.length;++w){var ue=k[w]&31;OB(t,u,se[ue]),u+=E[ue],ue>15&&(OB(t,u,k[w]>>5&127),u+=k[w]>>12)}}else O=gB,ie=mB,ae=vB,oe=hB;for(var w=0;w<s;++w){var de=r[w];if(de>255){var ue=de>>18&31;kB(t,u,O[ue+257]),u+=ie[ue+257],ue>7&&(OB(t,u,de>>23&31),u+=eB[ue]);var fe=de&31;kB(t,u,ae[fe]),u+=oe[fe],fe>3&&(kB(t,u,de>>5&8191),u+=tB[fe])}else kB(t,u,O[de]),u+=ie[de]}return kB(t,u,O[256]),u+ie[256]},IB=new zz([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),LB=new Lz(0),RB=function(e,t,n,r,i,a){var o=a.z==null?e.length:a.z,s=new Lz(r+o+5*(1+Math.ceil(o/7e3))+i),c=s.subarray(r,s.length-i),l=a.l,u=(a.r||0)&7,d=a.w||0;if(t){u&&(c[0]=a.r>>3);for(var f=IB[t-1],p=f>>13,m=f&8191,h=(1<<n)-1,g=a.p||new Rz(32768),_=a.h||new Rz(h+1),v=Math.ceil(n/3),y=2*v,b=function(t){return(e[t]^e[t+1]<<v^e[t+2]<<y)&h},x=new zz(25e3),S=new Rz(288),C=new Rz(32),w=0,T=0,E=a.i||0,ee=0,te=d;E+2<o;++E){var ne=b(E),re=E&32767,D=_[ne];if(g[re]=D,_[ne]=re,d<=E){var O=o-E;if((w>7e3||ee>24576)&&(O>423||!l)){u=FB(e,c,0,x,S,C,T,ee,te,E-te,u),ee=w=T=0,te=E;for(var ie=0;ie<286;++ie)S[ie]=0;for(var ie=0;ie<30;++ie)C[ie]=0}var ae=2,oe=0,se=m,ce=re-D&32767;if(O>2&&ne==b(E-ce))for(var le=Math.min(p,O)-1,k=Math.min(32767,E),ue=Math.min(258,O);ce<=k&&--se&&re!=D;){if(e[E+ae]==e[E+ae-ce]){for(var de=0;de<ue&&e[E+de]==e[E+de-ce];++de);if(de>ae){if(ae=de,oe=ce,de>le)break;for(var fe=Math.min(ce,de-2),pe=0,ie=0;ie<fe;++ie){var me=E-ce+ie&32767,he=me-g[me]&32767;he>pe&&(pe=he,D=me)}}}re=D,D=g[re],ce+=re-D&32767}if(oe){x[ee++]=268435456|oB[ae]<<18|lB[oe];var ge=oB[ae]&31,_e=lB[oe]&31;T+=eB[ge]+tB[_e],++S[257+ge],++C[_e],d=E+ae,++w}else x[ee++]=e[E],++S[e[E]]}}for(E=Math.max(E,d);E<o;++E)x[ee++]=e[E],++S[e[E]];u=FB(e,c,l,x,S,C,T,ee,te,E-te,u),l||(a.r=u&7|c[u/8|0]<<3,u-=7,a.h=_,a.p=g,a.i=E)}else{for(var ve=Math.max(o,d+l),E=d;E<ve;E+=65535){var A=E+65535;A>=o&&(c[u/8|0]=l,A=o),u=PB(c,u+1,e.subarray(E,A))}a.i=o}return wB(s,0,r+CB(u)+i)},zB=(function(){for(var e=new Int32Array(256),t=0;t<256;++t){for(var n=t,r=9;--r;)n=(n&1&&-306674912)^n>>>1;e[t]=n}return e})(),eV=function(){var e=-1;return{p:function(t){for(var n=e,r=0;r<t.length;++r)n=zB[n&255^t[r]]^n>>>8;e=n},d:function(){return~e}}},tV=function(e,t,n,r,i){if(!i&&(i={l:1},t.dictionary)){var a=t.dictionary.subarray(-32768),o=new Lz(a.length+e.length);o.set(a),o.set(e,a.length),e=o,i.w=a.length}return RB(e,t.level==null?6:t.level,t.mem==null?i.l?Math.ceil(Math.max(8,Math.min(13,Math.log(e.length)))*1.5):20:12+t.mem,n,r,i)},nV=function(e,t){var n={};for(var r in e)n[r]=e[r];for(var r in t)n[r]=t[r];return n},rV=function(e,t){return e[t]|e[t+1]<<8},iV=function(e,t){return(e[t]|e[t+1]<<8|e[t+2]<<16|e[t+3]<<24)>>>0},aV=function(e,t){return iV(e,t)+iV(e,t+4)*4294967296},oV=function(e,t,n){for(;n;++t)e[t]=n,n>>>=8},sV=function(e,t,n){for(;n;++t)n-=e[t]=n%256,n/=256};function cV(e,t){return tV(e,t||{},0,0)}function lV(e,t){return DB(e,{i:2},t&&t.out,t&&t.dictionary)}var uV=function(e,t,n,r){for(var i in e){var a=e[i],o=t+i,s=r;Array.isArray(a)&&(s=nV(r,a[1]),a=a[0]),ArrayBuffer.isView(a)?n[o]=[a,s]:(n[o+=`/`]=[new Lz(0),s],uV(a,o,n,r))}},dV=typeof TextEncoder<`u`&&new TextEncoder,fV=typeof TextDecoder<`u`&&new TextDecoder;try{fV.decode(LB,{stream:!0})}catch{}var pV=function(e){for(var t=``,n=0;;){var r=e[n++],i=(r>127)+(r>223)+(r>239);if(n+i>e.length)return{s:t,r:wB(e,n-1)};i?i==3?(r=((r&15)<<18|(e[n++]&63)<<12|(e[n++]&63)<<6|e[n++]&63)-65536,t+=String.fromCharCode(55296|r>>10,56320|r&1023)):i&1?t+=String.fromCharCode((r&31)<<6|e[n++]&63):t+=String.fromCharCode((r&15)<<12|(e[n++]&63)<<6|e[n++]&63):t+=String.fromCharCode(r)}};function mV(e,t){if(t){for(var n=new Lz(e.length),r=0;r<e.length;++r)n[r]=e.charCodeAt(r);return n}if(dV)return dV.encode(e);for(var i=e.length,a=new Lz(e.length+(e.length>>1)),o=0,s=function(e){a[o++]=e},r=0;r<i;++r){if(o+5>a.length){var c=new Lz(o+8+(i-r<<1));c.set(a),a=c}var l=e.charCodeAt(r);l<128||t?s(l):(l<2048?s(192|l>>6):(l>55295&&l<57344?(l=65536+((l&1023)<<10)|e.charCodeAt(++r)&1023,s(240|l>>18),s(128|l>>12&63)):s(224|l>>12),s(128|l>>6&63)),s(128|l&63))}return wB(a,0,o)}function hV(e,t){if(t){for(var n=``,r=0;r<e.length;r+=16384)n+=String.fromCharCode.apply(null,e.subarray(r,r+16384));return n}if(fV)return fV.decode(e);var i=pV(e),a=i.s,n=i.r;return n.length&&EB(8),a}var gV=function(e,t){return t+30+rV(e,t+26)+rV(e,t+28)},_V=function(e,t,n){var r,i=rV(e,t+28),a=rV(e,t+30),o=function(e,t,n){return t?hV(e):n?n(e):hV(e,!0)}(e.subarray(t+46,t+46+i),rV(e,t+8)&2048,n),s=t+46+i,c=vV(e,s,a,iV(e,t+20),iV(e,t+24),iV(e,t+42)),l=c[0],u=c[1],d=c[2];return[rV(e,t+10),(r=iV(e,t+12),new Date((r>>25)+1980,(r>>21&15)-1,r>>16&31,r>>11&31,r>>5&63,(r&31)<<1)),l,u,o,s+a+rV(e,t+32),iV(e,t+38),d]},vV=function(e,t,n,r,i,a){var o=r==0xffffffff,s=i==0xffffffff,c=a==0xffffffff,l=t+n;if(o+s+c){for(;t+4<l;t+=4+rV(e,t+2))if(rV(e,t)==1)return[o?aV(e,t+4+8*s):r,s?aV(e,t+4):i,c?aV(e,t+4+8*(s+o)):a,1]}return[r,i,a,0]},yV=function(e){var t=0;if(e)for(var n in e){var r=e[n].length;t+=r+4}return t>65535&&EB(9),t},bV=function(e,t,n){return Math.max(e,t,n)>0xffffffff?n<0?20:28:0},xV=function(e,t,n,r,i,a,o,s){var c=r.length,l=s&&s.length,u=n.extra,d=n.size;u&&u[1]&&EB(9),oV(e,t,o>=0?33639248:67324752),t+=4,o>=0&&(e[t++]=20,e[t++]=n.os),e[t]=20,t+=2,e[t++]=n.flag<<1|(a<0&&8),e[t++]=i&&8,e[t++]=n.compression,e[t++]=n.compression>>8;var f=new Date(n.mtime==null?Date.now():n.mtime),p=f.getFullYear()-1980;if((p<0||p>119)&&EB(10),oV(e,t,p<<25|f.getMonth()+1<<21|f.getDate()<<16|f.getHours()<<11|f.getMinutes()<<5|f.getSeconds()>>1),t+=4,a>=0){var m=bV(d,a,o);if(m){var h=new Lz(m-4);u=nV(u||{},{1:h}),sV(h,0,d),sV(h,8,a),o>=0&&(sV(h,16,o),o=0xffffffff),d=a=0xffffffff}oV(e,t,n.crc),oV(e,t+4,a),oV(e,t+8,d)}for(var g in oV(e,t+12,c),oV(e,t+14,yV(u)),t+=16,o>=0&&(oV(e,t,l),oV(e,t+6,n.attrs),oV(e,t+10,o),t+=14),e.set(r,t),t+=c,u){var _=u[g],v=_.length;oV(e,t,+g),oV(e,t+2,v),e.set(_,t+4),t+=4+v}return l&&(e.set(s,t),t+=l),t},SV=function(e,t){return e>65535||t>0xffffffff?98:22},CV=function(e,t,n,r,i,a){(r>65535||a>0xffffffff)&&(oV(e,t,0x6064b50),e[t+4]=44,e[t+12]=e[t+14]=45,sV(e,t+24,r),sV(e,t+32,r),sV(e,t+40,i),sV(e,t+48,a),oV(e,t+56,0x7064b50),sV(e,t+64,t+n),e[t+72]=1,r=65535,i=a=0xffffffff,t+=76),oV(e,t,0x6054b50),oV(e,t+8,r),oV(e,t+10,r),oV(e,t+12,i),oV(e,t+16,a)};function wV(e,t){for(var n=Object.create(null),r=e.length,i=r-22;iV(e,i)!=0x6054b50;--i)(i<0||r-i>65558)&&EB(13);var a=rV(e,i+8),o=iV(e,i+16);if(iV(e,i-20)==0x7064b50){var s=aV(e,i-12);iV(e,s)==0x6064b50&&(a=iV(e,s+32),o=aV(e,s+48))}if(!a)return n;for(var c=t&&t.filter,l=t&&t.filenameDecoder,u=0;u<a;++u){var d=_V(e,o,l),f=d[0],p=d[1],m=d[2],h=d[3],g=d[4],_=d[5],v=d[6],y=gV(e,d[7]);((o=_)>r||y+m>r||f==8&&h>m*1032)&&EB(13),(!c||c({name:g,compression:f,mtime:p,attrs:v,size:m,originalSize:h}))&&(f?f==8?n[g]=lV(e.subarray(y,y+m),{out:new Lz(h)}):EB(14,`unknown compression type `+f):n[g]=wB(e,y,y+m))}return n}function TV(e){let t;try{t=wV(e,{filter:({name:e})=>rz(e)&&!e.startsWith(`__MACOSX/`)})}catch{throw new tz(e=>e.unreadableZip)}let n=new Map(Object.entries(t).map(([e,t])=>[iz(e),function(e,t){try{return new TextDecoder(`utf-8`,{fatal:!0}).decode(t).replace(/\r\n?/g,`
-`)}catch{throw new tz(t=>t.notText(e))}}(e,t)]));if(n.size===0)throw new tz(e=>e.emptyZip);return n}function EV({check:e,start:t,count:n}){let r=ez();return Y.jsx(`div`,{className:`d-flex gap-3`,role:`status`,children:e?Y.jsxs(Y.Fragment,{children:[e.result.ok?Y.jsxs(`span`,{className:`text-success text-nowrap`,children:[`✓ `,r.noErrors]}):Y.jsxs(`span`,{className:`text-danger text-nowrap`,children:[`✗ `,r.errors(e.result.diagnostics.length,n)]}),Y.jsxs(`span`,{className:`text-body-secondary`,children:[r.checkedFrom(e.entry),t!==void 0&&e.entry!==t&&r.unusedEntry(t)]})]}):Y.jsx(`span`,{className:`text-body-secondary`,children:r.checking})})}x.createRoot(document.getElementById(`root`)).render(Y.jsx(y.StrictMode,{children:Y.jsx(function(){let{files:e,start:t,saved:n}=y.useSyncExternalStore(Nz,()=>Dz),r=function(e,t){let n=e.get(lz);return n===void 0?t:ga(lz,n)}(e,t),[i,a]=Mz(`open`,`ch1/inference.mmv3.md`),[o,s]=y.useState({}),[c,l]=y.useState([]),u=y.useRef(0),[d,f]=y.useState(),p=y.useRef(null),[m,h]=Mz(`language`,`en`),g=function(e){let t=y.useSyncExternalStore(yh,()=>navigator.language),n=e===`zh`||e===`system`&&/^zh\b/i.test(t)?`zh`:`en`;return y.useLayoutEffect(()=>{document.documentElement.lang=n===`zh`?`zh-Hant`:`en`},[n]),n}(m),_=zR[g],[v,b]=Mz(`theme`,`system`),x=function(e){let t=y.useSyncExternalStore(IR,()=>FR.matches),n=e===`dark`||e!==`light`&&t;return y.useLayoutEffect(()=>{document.documentElement.dataset.bsTheme=n?`dark`:`light`},[n]),n}(v),[S,C]=Mz(`vim`,`1`),[w,T]=Mz(`lock-ctrl-w`,`0`),[E,ee]=Mz(`list`,`1`),te=y.useRef(null),ne=y.useRef(null),[re,D]=y.useState(),O=S===`1`&&w===`1`,ie=function(e){return y.useEffect(()=>{if(!e)return;let t=e=>{e.ctrlKey&&e.code===`KeyW`&&e.preventDefault()};return window.addEventListener(`keydown`,t),()=>{window.removeEventListener(`keydown`,t),document.fullscreenElement&&document.exitFullscreen()}},[e]),y.useSyncExternalStore(FN,()=>document.fullscreenElement!==null)}(O),ae=async()=>{await PN()||(T(`0`),D({title:_.cannotLock}))};y.useEffect(()=>{let e=e=>{e.ctrlKey&&e.key===`,`&&(e.preventDefault(),ne.current?.open?ne.current.close():ne.current?.showModal())};return window.addEventListener(`keydown`,e),()=>window.removeEventListener(`keydown`,e)},[]);let oe=y.useMemo(()=>function(e){let t={path:``,name:``,files:[],folders:[]},n=new Map([[``,t]]),r=e=>{let t=n.get(e);return t||(t={path:e,name:e.slice(e.lastIndexOf(`/`)+1),files:[],folders:[]},n.set(e,t),r(pz(e)).folders.push(t)),t};for(let t of e)r(pz(t)).files.push({path:t,name:t.slice(t.lastIndexOf(`/`)+1)});for(let e of n.values())e.files.sort((e,t)=>Aa(e.name,t.name)),e.folders.sort((e,t)=>Aa(e.name,t.name));return t}(e.keys()),[e]),se=e.get(i),ce=se===void 0?void 0:i,le=function(e,t,n){let[r,i]=y.useState(e);y.useEffect(()=>{let t=setTimeout(()=>i(e),300);return()=>clearTimeout(t)},[e]);let a=y.useMemo(()=>{let e=e=>r.get(e),n=new La;n.update(r.keys(),e);let i=new Map;return r=>Ra([r],n,e,()=>t,i).get(r)},[r,t]),o=n??t,s=y.useMemo(()=>o===void 0?void 0:a(o),[a,o]);return r===e?s:void 0}(e,r,ce),k=y.useMemo(()=>le?.result.diagnostics.filter(({file:e})=>e===ce)??[],[le,ce]),ue=y.useMemo(()=>{let e=new Map;for(let{file:t}of le?.result.diagnostics??[])e.set(t,(e.get(t)??0)+1);return e},[le]),de=({path:e,...t})=>{a(e),s(t),f(void 0)},fe=e=>{let t=e.path===ce&&e.cursor===u.current;ce!==void 0&&!t&&l([...c,{path:ce,cursor:u.current}]),de(e)},pe=c.findLastIndex(({path:t})=>e.has(t)),me=()=>pe!==-1&&(l(c.slice(0,pe)),de(c[pe]),!0),he=e=>{let t=le&&ce!==void 0&&function(e,t,n){let r=e.sources.get(t);if(r===void 0)return;let i=wa(t,r);return Fm(e,t,r,i.resolveInner(n,1))??Fm(e,t,r,i.resolveInner(n,-1))}(le,ce,e);return t?((t.path!==ce||t.origin.from!==t.selection.from)&&fe({path:t.path,cursor:t.selection.from}),!0):!1},ge=(t,n)=>{let r=e.get(t);if(r===void 0)return D({title:_.missingFile(t)});let i=function(e,t,n){let[,r]=/^L(\d+)$/.exec(n)??[];if(r)return t.split(`
-`).slice(0,Number(r)-1).reduce((e,t)=>e+t.length+1,0);let i;return wa(e,t).iterate({enter:({name:e,from:r,to:a,node:o})=>{e===`Name`&&o.parent?.name.endsWith(`Def`)&&`mmv3-${t.slice(r,a)}`===n&&(i??=r)}}),i}(t,r,n);(t!==ce||i!==void 0)&&fe({path:t,cursor:i??0})},_e=e=>{let t=_R(i,e);t?ge(t.path,t.anchor):/^https?:/i.test(e)&&window.open(e,`_blank`,`noopener`)},ve=y.useCallback(e=>jz(({files:t})=>({files:new Map(t).set(i,e)})),[i]),A=e=>t=>{try{e(t)}catch(e){if(!(e instanceof tz))throw e;return e.describe(_)}},ye=e=>D({title:_.newFile,help:_.newFileHelp,path:e&&`${e}/`,accept:_.create,onAccept:A(e=>{let t=iz(e);jz(({files:e})=>({files:function(e,t){if(e.has(t))throw new tz(e=>e.alreadyExists(t));return sz(e,new Map([[t,``]]))}(e,t)})),de({path:t})})}),be=(e,t)=>D({title:_.rename,help:_.renameHelp,path:e,accept:_.apply,onAccept:A(n=>{let r=t?nz(n):function(e,t){let n=iz(t,ja(e)[1]);if(ha(e)&&!ha(n))throw new tz(e=>e.settingsName);return n}(e,n);jz(({files:t,start:n})=>({files:function(e,t,n){let r=new Map;for(let[i,a]of e){let e=oz(i,t,n);if(r.has(e))throw new tz(t=>t.alreadyExists(e));r.set(e,ha(i)?cz(i,a,t,n):a)}return fz(r)}(t,e,r),start:n&&oz(n,e,r)})),de({path:oz(i,e,r)})})}),xe=(t,n)=>{let r=[...e.keys()].filter(e=>az(e,t)).length;D({title:n?_.removeFolder(t,r):_.removeFile(t),help:_.removeHelp,accept:_.remove,isDanger:!0,onAccept:()=>jz(({files:e,start:n})=>({files:function(e,t){return new Map([...e].filter(([e])=>!az(e,t)))}(e,t),start:n&&az(n,t)?void 0:n}))})},Se=t=>{if(t===r)e.has(`book.settings.json`)?de({path:lz}):jz(()=>({start:void 0}));else try{jz(({files:e})=>({files:uz(e,t),start:void 0}))}catch(e){if(!(e instanceof tz))throw e;D({title:_.entryNotSet,help:e.describe(_)})}},Ce=()=>{let t=URL.createObjectURL(new Blob([function(e){return function(e,t){t||={};var n=Object.create(null),r=[];uV(e,``,n,t);var i=0,a=0;for(var o in n){var s=n[o],c=s[0],l=s[1],u=l.level==0?0:8,d=mV(o),f=d.length,p=l.comment,m=p&&mV(p),h=m?m.length:0,g=yV(l.extra);f>65535&&EB(11),h>65535&&EB(15);var _=u?cV(c,l):c,v=_.length,y=eV();y.p(c),r.push(nV(l,{size:c.length,crc:y.d(),c:_,f:d,m,u:f!=o.length||m&&p.length!=h,o:i,compression:u}));var b=30+f+g+bV(c.length,v,-1)+v;a+=b+46+f+g+bV(c.length,v,i)+h,i+=b}for(var x=new Lz(a+SV(r.length,i)),S=i,C=a-i,w=0;w<r.length;++w){var d=r[w];x.set(d.c,xV(x,d.o,d,d.f,d.u,d.c.length,-1)),i=xV(x,i,d,d.f,d.u,d.c.length,d.o,d.m)}return CV(x,i,0,r.length,C,S),x}(Object.fromEntries([...e].map(([e,t])=>[e,mV(t)])))}(e)],{type:`application/zip`}));Object.assign(document.createElement(`a`),{href:t,download:`mmv3.zip`}).click(),URL.revokeObjectURL(t)},we=async t=>{try{let n=TV(new Uint8Array(await t.arrayBuffer()));sz(e,n);let r=()=>jz(({files:e})=>({files:sz(e,n)})),i=[...n].filter(([t,n])=>e.has(t)&&e.get(t)!==n);if(i.length===0)return r();D({title:_.replaceFiles(i.length),help:`${_.replaceHelp}
+The part before \`: by\` is the statement.
+It is written in the same way as [an axiom](../01-axioms/00-syntax.mmv3.md),
+except that it starts with \`theorem\`.
+Axioms and theorems share the same set of names,
+so a theorem cannot have the name of an axiom.
+
+The part inside \`by { … }\` is the proof.
+Note that there is no semicolon after the last \`}\`.
+
+## Lines of a proof
+
+Each line of the proof uses one statement, and gives one new sentence.
+We write
+
+\`\`\`text
+<line name>: <statement>[<substitution>] <arguments>;
+\`\`\`
+
+where
+
+- \`<line name>\` is the name of this line, so that the later lines can refer to it.
+  The last line must be named \`qed\`.
+- \`<statement>\` is the name of the axiom or the theorem we use.
+  It must be declared before this theorem.
+- \`<substitution>\` tells what to replace the variables of that statement with.
+  If mmv3 can find it by itself, we leave out the whole \`[…]\`.
+- \`<arguments>\` show that the hypotheses of that statement hold,
+  one argument for each hypothesis, separated by spaces.
+  \`!0\` is the first hypothesis of our theorem, \`!1\` is the second one, and so on;
+  \` @name\` is the sentence given by an earlier line.
+  If that statement has no hypotheses, there is nothing to write.
+
+The sentence given by \`qed\` must be exactly the conclusion of the theorem.
+
+## Example
+
+If $x = y$, then $s(y) = s(x)$:
+
+\`\`\`text
+theorem example() {
+  eq x y,
+} = eq suc y suc x: by {
+  0: eq.sym !0;
+  qed: eq.suc @0;
+}
+\`\`\`
+
+Let's read the proof line by line:
+
+| Line | Uses | With | Gives |
+|---|---|---|---|
+| \`0\` | \`@eq.sym\` | \`!0\`, which is \`$eq x y\` | \`$eq y x\` |
+| \`qed\` | \`@eq.suc\` | \` @0\`, which is \`$eq y x\` | \`$eq suc y suc x\` |
+
+The last sentence is the conclusion, so the theorem is proved.
+
+Don't worry if you cannot write a proof like this yet.
+The next pages practice the parts one at a time,
+and you can always come back here to look up the syntax.
+`,kz="# Substitution\n\n> This is the page of the first theorem.\n> If you are new here, start from [the welcome page](../../entry.mmv3.md),\n> and read the first two chapters before coming back.\n> The syntax of a theorem is explained on [the previous page](./00-syntax.mmv3.md).\n\nThe axiom `@eq.self` says that `$eq x x`.\nHow about `$eq y y`?\nFor mmv3 it is a different sentence, as it is written with a different symbol.\nBut $x$ is a variable, so we can substitute it.\n\nThe substitution is written in square brackets after the name of the statement.\n`eq.self[x: y]` is what we get from `@eq.self`\nwhen every $x$ is replaced with $y$.\nWe can replace $x$ with any sentence of the same type:\n\n| We write | We get |\n|---|---|\n| `eq.self[x: y]` | `$eq y y` |\n| `eq.self[x: 0]` | `$eq 0 0` |\n| `eq.self[x: suc y]` | `$eq suc y suc y` |\n| `eq.self[x: add x y]` | `$eq add x y add x y` |\n\nBut `eq.self[x: eq x y]` is an error:\n$x$ is a `num`, while `$eq x y` is a `wff`.\n\nIf there are many variables, separate them with commas,\nlike `add.suc[x: y, y: 0]`, which gives `$eq add y suc 0 suc add y 0`.\nAll the variables are replaced at the same time.\n\n## The first theorem\n\nThe proof needs only one line, so it is the `qed` line. Try writing\n\n```text\nqed: eq.self[x: y];\n```\n\nin the proof block.\n\n```mmv3\ntheorem eq.self1() {} = eq y y: by {\n  qed: eq.self[x: y];\n}\n```\n\nCongratulations! That is your first theorem.\n\nBefore you leave, try removing `[x: y]` to see what happens.\nmmv3 cannot guess what $x$ should be, so it complains\nthat the substitution for `x` is missing.\n",Az=`# Using hypotheses
+
+The axiom \`@eq.sym\` has a hypothesis: if \`$eq x y\`, then \`$eq y x\`.
+To use a statement with hypotheses,
+we have to show that every one of them holds.
+We do this by giving **arguments** after the name:
+one argument for each hypothesis, in the same order, separated by spaces.
+
+What can be an argument? The first choice is a hypothesis of the theorem we are proving.
+They are numbered from 0:
+
+- \`!0\` is the first hypothesis,
+- \`!1\` is the second hypothesis, and so on.
+
+## The theorem
+
+Here \`!0\` is \`$eq x z\`. Try writing
+
+\`\`\`text
+qed: eq.sym !0;
+\`\`\`
+
+in the proof block.
+
+\`\`\`mmv3
+theorem eq.sym1() {
+  eq x z,
+} = eq z x: by {
+  qed: eq.sym !0;
+}
+\`\`\`
+
+## Where is the substitution?
+
+We are using \`@eq.sym\` with $z$ instead of $y$,
+so there should be a substitution. The complete proof is
+
+\`\`\`text
+qed: eq.sym[x: x, y: z] !0;
+\`\`\`
+
+But mmv3 can find it by itself:
+\`@eq.sym\` needs \`$eq x y\`, and we give it \`$eq x z\`,
+so $x$ must be $x$, and $y$ must be $z$.
+
+As a rule of thumb, leave the substitution out when there are arguments.
+You need to write a variable only if it does not appear in any hypothesis,
+like the $x$ in \`@eq.self\`, or the $z$ in \`@eq.add.l\`.
+`,jz=`# Proofs with multiple lines
+
+Most theorems cannot be proved by using only one statement.
+Therefore a proof may have many lines, each of which has a name.
+The name can be used as an argument in the later lines:
+
+- \`!0\` is the first *hypothesis* of the theorem;
+- \` @0\` is the sentence given by the *line* named \`0\`.
+
+## The theorem
+
+If $x = y$ and $x = z$, then $y = z$.
+
+It looks like \`@eq.trans\`, but the first hypothesis is in the wrong direction:
+we have \`$eq x y\`, while we need \`$eq y x\`.
+So the first line turns it around:
+
+\`\`\`text
+0: eq.sym !0;
+\`\`\`
+
+Now line \`0\` says \`$eq y x\`, and \`!1\` says \`$eq x z\`.
+Can you finish the proof with the \`qed\` line?
+
+<details>
+<summary>Answer</summary>
+
+\`\`\`text
+0: eq.sym !0;
+qed: eq.trans @0 !1;
+\`\`\`
+
+</details>
+
+\`\`\`mmv3
+theorem eq.trans1() {
+  eq x y,
+  eq x z,
+} = eq y z: by {
+  0: eq.sym !0;
+  qed: eq.trans @0 !1;
+}
+\`\`\`
+
+## Names of the lines
+
+A line can have any name, as long as it is not used twice in the same proof.
+We usually count from 0, but this works as well:
+
+\`\`\`text
+flip: eq.sym !0;
+qed: eq.trans @flip !1;
+\`\`\`
+
+So the \`0\` before a colon is only a name.
+It has nothing to do with the number $0$.
+
+## When something goes wrong
+
+Nobody writes correct proofs all the time.
+The editor underlines the part that is wrong,
+and shows a message when you point at it.
+These are the ones you will see most often:
+
+| Message | What to do |
+|---|---|
+| missing substitution for "x" | mmv3 cannot find out what $x$ is. Write it down, like \`[x: y]\`. |
+| "eq.trans" needs 2 argument(s), but 1 given | Give one argument for each hypothesis. |
+| "!1" does not match hypothesis … | The argument is not the sentence that the statement needs. Check the order and the direction. |
+| the proof shows …, but the theorem states … | The \`qed\` line is fine by itself, but it proves something else. |
+
+The preview shows the sentence given by each line,
+so when you are lost, check the lines one by one.
+`,Mz=`# Exercise: taking one away
+
+Now it's your turn to prove a longer theorem:
+if $x + s(0) = s(y)$, then $x = y$.
+In other words, if $x + 1 = y + 1$, then $x = y$.
+
+## Think backwards
+
+When you don't know how to begin, look at the conclusion.
+We want \`$eq x y\`. Which statement can give us that?
+\`@eq.suc.r\` can, if we have \`$eq suc x suc y\`.
+And the hypothesis is \`$eq add x suc 0 suc y\`.
+So what we are looking for is
+
+$$x + s(0) = s(x)$$
+
+This is just a calculation using \`@add.suc\` and \`@add.0\`.
+
+## Shorthand for substitution
+
+mmv3 wants to know every variable of a statement, even if it does not change,
+as in \`add.suc[x: x, y: 0]\`.
+We can write \`..\` at the end of the brackets,
+which means "the other variables stay the same":
+
+| We write | The same as |
+|---|---|
+| \`add.suc[y: 0, ..]\` | \`add.suc[x: x, y: 0]\` |
+| \`add.0[..]\` | \`add.0[x: x]\` |
+
+## The theorem
+
+<details>
+<summary>Hint 1: how to begin</summary>
+
+Write down the two calculation rules first:
+
+\`\`\`text
+0: add.suc[y: 0, ..];
+1: add.0[..];
+\`\`\`
+
+Line \`0\` says \`$eq add x suc 0 suc add x 0\`, and line \`1\` says \`$eq add x 0 x\`.
+
+</details>
+
+<details>
+<summary>Hint 2: how to use line 1 inside the successor</summary>
+
+\`@eq.suc\` turns \`$eq add x 0 x\` into \`$eq suc add x 0 suc x\`.
+Then connect it with line \`0\` using \`@eq.trans\`.
+
+</details>
+
+<details>
+<summary>Hint 3: how to use the hypothesis</summary>
+
+Now we have both \`$eq add x suc 0 suc x\` and \`$eq add x suc 0 suc y\`.
+The left hand sides are the same.
+This is exactly the situation of \`@eq.trans1\`!
+
+</details>
+
+\`\`\`mmv3
+theorem x-eq-y() {
+  eq add x suc 0 suc y,
+} = eq x y: by {
+  0: add.suc[x: x, y: 0];
+  1: add.0[x: x];
+  2: eq.suc @1;
+  3: eq.trans @0 @2;
+  4: eq.trans1 @3 !0;
+  qed: eq.suc.r @4;
+}
+\`\`\`
+
+How many lines did you use? The proof in the book has 6 lines.
+`,Nz=`# Theorems
+
+A **theorem** is a statement with a proof.
+While we have to believe in the axioms,
+we don't have to believe in a theorem: mmv3 checks its proof.
+
+In this chapter, we learn the syntax of theorems,
+and then the parts of a proof one by one:
+the substitution, the arguments, and how to connect many lines.
+
+\`\`\`mmv3
+include "./00-syntax.mmv3.md";
+include "./01-substitution.mmv3.md";
+include "./02-hypotheses.mmv3.md";
+include "./03-multiple-lines.mmv3.md";
+include "./04-exercise.mmv3.md";
+\`\`\`
+
+Every theorem you prove can be used in the later proofs,
+so the more you prove, the more powerful you are.
+`,Pz='# Variables and constants\n\nA **constant** is just a symbol with 0 parameters.\nWe have already seen one: `$0`.\nLet\'s declare some more:\n\n```mmv3\nnum 1() = "1";\nnum 2() = "2";\nnum 3() = "3";\nnum 4() = "4";\n```\n\nCompare them with the variables:\n\n| | Variable | Constant |\n|---|---|---|\n| Example | `var num x() = "x";` | `num 1() = "1";` |\n| Parameters | none | none |\n| Can be substituted | yes | no |\n| Displayed | in the color of its type: `$x` | without color: `$1` |\n\nA constant cannot be replaced, but it can replace a variable:\n`eq.self[x: 1]` gives `$eq 1 1`.\n\nYou may use `1` as the name of a line and as a number in the same proof.\nThey never get mixed up: `1:` and ` @1` are about the line,\nwhile the `1` in `add.0[x: 1]` is the number.\n',Fz=`# Using axioms as definitions
+
+We have the symbols $1$, $2$, $3$ and $4$ now,
+but mmv3 knows nothing about them except that they are numbers.
+We cannot even prove that $1 = s(0)$!
+
+So we need to give them meanings.
+In mmv3, a definition is written as an axiom,
+saying that the new symbol is equal to something we already know:
+
+\`\`\`mmv3
+axiom 1eqs0() {} = eq 1 suc 0;
+axiom 2eqs1() {} = eq 2 suc 1;
+axiom 3eqs2() {} = eq 3 suc 2;
+axiom 4eqs3() {} = eq 4 suc 3;
+\`\`\`
+
+The name \`2eqs1\` reads "$2$ equals $s(1)$".
+
+## Good definitions
+
+Adding an axiom may be dangerous, but a definition is safe if
+
+- the symbol on the left is new, and no other axiom has mentioned it;
+- the right hand side uses only the symbols we had before;
+- each symbol is defined only once.
+
+Such an axiom only introduces a shorter way to write something.
+On the other hand, if we defined $2$ again by $2 = s(2)$,
+then we would have $s(1) = s(2)$, and thus $1 = 2$ by \`@eq.suc.r\`.
+`,Iz=`# One plus one
+
+Let's warm up with a smaller theorem: $1 + 1 = 2$.
+
+## Plan before writing
+
+On paper, we would calculate like this:
+
+$$
+\\begin{aligned}
+1 + 1 &= 1 + s(0) \\\\
+&= s(1 + 0) \\\\
+&= s(1) \\\\
+&= 2
+\\end{aligned}
+$$
+
+Each $=$ is one small fact, so we can translate them one by one:
+
+| Fact | How to get it |
+|---|---|
+| \`$eq add 1 1 add 1 suc 0\` | \`@1eqs0\`, put inside the addition by \`@eq.add.l\` |
+| \`$eq add 1 suc 0 suc add 1 0\` | \`@add.suc\` |
+| \`$eq suc add 1 0 suc 1\` | \`@add.0\`, put inside the successor by \`@eq.suc\` |
+| \`$eq suc 1 2\` | \`@2eqs1\`, turned around by \`@eq.sym\` |
+
+Then connect the facts by \`@eq.trans\`, one after another.
+
+## The theorem
+
+<details>
+<summary>Hint: the first fact</summary>
+
+$z$ does not appear in the hypothesis of \`@eq.add.l\`,
+so mmv3 needs to be told what it is:
+
+\`\`\`text
+0: 1eqs0;
+1: eq.add.l[z: 1] @0;
+\`\`\`
+
+\`1eqs0\` has no variables and no hypotheses, so there is nothing to write after it.
+
+</details>
+
+\`\`\`mmv3
+theorem 1add1eq2() {} = eq add 1 1 2: by {
+  0: 1eqs0;
+  1: eq.add.l[z: 1] @0;
+  2: add.suc[x: 1, y: 0];
+  3: eq.trans @1 @2;
+  4: add.0[x: 1];
+  5: eq.suc @4;
+  6: eq.trans @3 @5;
+  7: 2eqs1;
+  8: eq.sym @7;
+  qed: eq.trans @6 @8;
+}
+\`\`\`
+`,Lz=`# Two plus two
+
+Here comes the last theorem of this book: $2 + 2 = 4$.
+Everything you need has been introduced, so try it by yourself first!
+
+Feel free to add more helper theorems.
+In mmv3-game, their names have to start with \`my.\`,
+and you can put them right before the theorem, or in a file of your own.
+
+<details>
+<summary>Hint 1: the plan</summary>
+
+$$
+\\begin{aligned}
+2 + 2 &= 2 + s(1) \\\\
+&= s(2 + 1) \\\\
+&= s(3) \\\\
+&= 4
+\\end{aligned}
+$$
+
+The third step needs $2 + 1 = 3$, which can be calculated in the same way:
+
+$$
+\\begin{aligned}
+2 + 1 &= 2 + s(0) \\\\
+&= s(2 + 0) \\\\
+&= s(2) \\\\
+&= 3
+\\end{aligned}
+$$
+
+</details>
+
+<details>
+<summary>Hint 2: a helper theorem</summary>
+
+Adding $1$ is the same as taking the successor.
+If you prove this once for every $x$,
+you don't need to calculate it again for each number:
+
+\`\`\`text
+theorem my.add.1() {} = eq add x 1 suc x: by {
+  qed: ;
+}
+\`\`\`
+
+The proof is almost the same as \`@1add1eq2\`, without the last fact.
+After that, \`my.add.1[x: 2]\` gives \`$eq add 2 1 suc 2\`.
+
+</details>
+
+\`\`\`mmv3
+theorem 2add2eq4() {} = eq add 2 2 4: by {
+  0: 2eqs1;
+  1: eq.add.l[z: 2] @0;
+  2: add.suc[x: 2, y: 1];
+  3: eq.trans @1 @2;
+  4: 1eqs0;
+  5: eq.add.l[z: 2] @4;
+  6: add.suc[x: 2, y: 0];
+  7: eq.trans @5 @6;
+  8: add.0[x: 2];
+  9: eq.suc @8;
+  10: eq.trans @7 @9;
+  11: 3eqs2;
+  12: eq.sym @11;
+  13: eq.trans @10 @12;
+  14: eq.suc @13;
+  15: 4eqs3;
+  16: eq.sym @15;
+  17: eq.trans @14 @16;
+  qed: eq.trans @3 @17;
+}
+\`\`\`
+
+Congratulations! Starting from nothing,
+you have built the numbers, the addition and the equality,
+and proved that two plus two is four.
+`,Rz=`# Numbers
+
+So far, the only number with a name is $0$.
+We could write $2$ as $s(s(0))$, but nobody writes numbers like that in everyday life.
+
+In this chapter, we give names to more numbers,
+explain what they mean,
+and finally prove the most famous theorem of all: $2 + 2 = 4$.
+
+\`\`\`mmv3
+include "./00-constants.mmv3.md";
+include "./01-definitions.mmv3.md";
+include "./02-one-plus-one.mmv3.md";
+include "./03-two-plus-two.mmv3.md";
+\`\`\`
+`,zz=`# Where to go next
+
+## Summary
+
+| We write | Meaning |
+|---|---|
+| \`type num #ff0000;\` | declare a type and its color |
+| \`num suc(num) = "s ( $0 )";\` | declare an operator |
+| \`var num x() = "x";\` | declare a variable |
+| \`axiom name() { … } = …;\` | a statement we accept |
+| \`theorem name() { … } = …: by { … }\` | a statement we prove |
+| \`line: statement[…] arguments;\` | a line of a proof, the last one is named \`qed\` |
+| \`!0\`, \`!1\` | the hypotheses of the theorem |
+| \` @0\`, \` @name\` | an earlier line of the proof |
+| \`[x: y]\` | replace $x$ with $y$ |
+| \`[x: y, ..]\` | the same, and the other variables stay the same |
+
+## More theorems
+
+Some ideas for you to try:
+
+- Prove $0 + 1 = 1$, and then $0 + 2 = 2$.
+- Prove that if $x = y$ and $z = y$, then $x = z$.
+- Prove that if $s(s(x)) = s(s(y))$, then $x = y$.
+- Declare a new symbol \`mul\` for the multiplication,
+  write down the axioms $x \\times 0 = 0$ and $x \\times s(y) = x \\times y + x$,
+  and prove $2 \\times 2 = 4$.
+  You will need one more axiom to replace a part inside \`mul\`, like \`@eq.add.l\` for \`add\`.
+  In mmv3-game you cannot add axioms, so do it in mmv3-web or VS Code.
+
+What about $0 + x = x$?
+You can prove it for $0$, $1$, $2$ and any other number you like, one at a time.
+But it is impossible to prove it for the variable $x$ with the axioms of this book:
+that takes *mathematical induction*, which we did not include.
+
+## More about mmv3
+
+We skipped these parts of the language:
+
+- **Distinct variables.**
+  The parentheses after the name of a statement list the variables that must be different.
+  They are needed when a sentence says something about a variable itself,
+  such as "for all $x$".
+- **Many files.**
+  A book can be split into many files, and \`include\` puts them in order.
+  That is how this book is made.
+- **Macros.**
+  Some proofs always follow the same pattern.
+  \`derive\` writes such a theorem for you, using one you have proved.
+
+Now you know enough to write a book of your own.
+Choose your types, symbols and axioms, and see what follows from them!
+`,eB=`mmv3:file:`,tB=`mmv3:start`,nB={files:new Map,start:void 0,saved:!0},rB=new Set,iB=new Set,aB=function(){let e=uB(tB);if(e===void 0)return;let t=new Map;for(let e of Object.keys(localStorage))e.startsWith(eB)&&t.set(e.slice(10),localStorage.getItem(e));return{files:t,start:e||void 0,saved:!0}}();aB?nB=aB:(rB.add(tB),oB(()=>({files:new Map(Object.entries(Object.assign({"./example/book.settings.json":_z,"./example/entry.mmv3.md":vz,"./example/src/00-symbols/00-types.mmv3.md":yz,"./example/src/00-symbols/01-symbols.mmv3.md":bz,"./example/src/00-symbols/02-sentences.mmv3.md":xz,"./example/src/00-symbols/chapter.mmv3.md":Sz,"./example/src/01-axioms/00-syntax.mmv3.md":Cz,"./example/src/01-axioms/01-equality.mmv3.md":wz,"./example/src/01-axioms/02-addition.mmv3.md":Tz,"./example/src/01-axioms/03-exercise.mmv3.md":Ez,"./example/src/01-axioms/chapter.mmv3.md":Dz,"./example/src/02-theorems/00-syntax.mmv3.md":Oz,"./example/src/02-theorems/01-substitution.mmv3.md":kz,"./example/src/02-theorems/02-hypotheses.mmv3.md":Az,"./example/src/02-theorems/03-multiple-lines.mmv3.md":jz,"./example/src/02-theorems/04-exercise.mmv3.md":Mz,"./example/src/02-theorems/chapter.mmv3.md":Nz,"./example/src/03-numbers/00-constants.mmv3.md":Pz,"./example/src/03-numbers/01-definitions.mmv3.md":Fz,"./example/src/03-numbers/02-one-plus-one.mmv3.md":Iz,"./example/src/03-numbers/03-two-plus-two.mmv3.md":Lz,"./example/src/03-numbers/chapter.mmv3.md":Rz,"./example/src/04-next.mmv3.md":zz})).map(([e,t])=>[e.slice(10),t]))}))),window.addEventListener(`storage`,({key:e,newValue:t})=>{if(e===tB&&lB({...nB,start:t||void 0}),!e?.startsWith(eB))return;let n=new Map(nB.files);t===null?n.delete(e.slice(10)):n.set(e.slice(10),t),lB({...nB,files:n})});function oB(e){let t=nB,n={...t,...e(t)},r=new Set(rB);for(let e of t.files.keys())n.files.has(e)||r.add(eB+e);for(let[e,i]of n.files)t.files.get(e)!==i&&r.add(eB+e);t.start!==n.start&&r.add(tB);for(let e of r)dB(e,e===tB?n.start??``:n.files.get(e.slice(10)))?rB.delete(e):rB.add(e);lB({...n,saved:rB.size===0})}function sB(e,t){let[n,r]=y.useState(()=>uB(`mmv3:${e}`)??t);return y.useEffect(()=>void dB(`mmv3:${e}`,n),[e,n]),[n,r]}function cB(e){return iB.add(e),()=>iB.delete(e)}function lB(e){nB=e;for(let e of iB)e()}function uB(e){try{return localStorage.getItem(e)??void 0}catch{}}function dB(e,t){try{return t===void 0?localStorage.removeItem(e):localStorage.setItem(e,t),!0}catch{return!1}}var fB=Uint8Array,pB=Uint16Array,mB=Int32Array,hB=new fB([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),gB=new fB([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),_B=new fB([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),vB=function(e,t){for(var n=new pB(31),r=0;r<31;++r)n[r]=t+=1<<e[r-1];for(var i=new mB(n[30]),r=1;r<30;++r)for(var a=n[r];a<n[r+1];++a)i[a]=a-n[r]<<5|r;return{b:n,r:i}},yB=vB(hB,2),bB=yB.b,xB=yB.r;bB[28]=258,xB[258]=28;for(var SB=vB(gB,0),CB=SB.b,wB=SB.r,TB=new pB(32768),EB=0;EB<32768;++EB){var DB=(EB&43690)>>1|(EB&21845)<<1;DB=(DB&52428)>>2|(DB&13107)<<2,DB=(DB&61680)>>4|(DB&3855)<<4,TB[EB]=((DB&65280)>>8|(DB&255)<<8)>>1}for(var OB=(function(e,t,n){for(var r=e.length,i=0,a=new pB(t);i<r;++i)e[i]&&++a[e[i]-1];var o=new pB(t);for(i=1;i<t;++i)o[i]=o[i-1]+a[i-1]<<1;var s;if(n){s=new pB(1<<t);var c=15-t;for(i=0;i<r;++i)if(e[i])for(var l=i<<4|e[i],u=t-e[i],d=o[e[i]-1]++<<u,f=d|(1<<u)-1;d<=f;++d)s[TB[d]>>c]=l}else for(s=new pB(r),i=0;i<r;++i)e[i]&&(s[i]=TB[o[e[i]-1]++]>>15-e[i]);return s}),kB=new fB(288),EB=0;EB<144;++EB)kB[EB]=8;for(var EB=144;EB<256;++EB)kB[EB]=9;for(var EB=256;EB<280;++EB)kB[EB]=7;for(var EB=280;EB<288;++EB)kB[EB]=8;for(var AB=new fB(32),EB=0;EB<32;++EB)AB[EB]=5;var jB=OB(kB,9,0),MB=OB(kB,9,1),NB=OB(AB,5,0),PB=OB(AB,5,1),FB=function(e){for(var t=e[0],n=1;n<e.length;++n)e[n]>t&&(t=e[n]);return t},IB=function(e,t,n){var r=t/8|0;return(e[r]|e[r+1]<<8)>>(t&7)&n},LB=function(e,t){var n=t/8|0;return(e[n]|e[n+1]<<8|e[n+2]<<16)>>(t&7)},RB=function(e){return(e+7)/8|0},zB=function(e,t,n){return(t==null||t<0)&&(t=0),(n==null||n>e.length)&&(n=e.length),new fB(e.subarray(t,n))},eV=[`unexpected EOF`,`invalid block type`,`invalid length/literal`,`invalid distance`,`stream finished`,`no stream handler`,,`no callback`,`invalid UTF-8 data`,`invalid extra field`,`date not in range 1980-2099`,`filename too long`,`stream finishing`,`invalid zip data`,`comment too long`],tV=function(e,t,n){var r=Error(t||eV[e]);if(r.code=e,Error.captureStackTrace&&Error.captureStackTrace(r,tV),!n)throw r;return r},nV=function(e,t,n,r){var i=e.length,a=r?r.length:0,o=i*8,s=!n,c=t.i,l=s||c!=2,u=t.f||0,d=t.p||0,f=t.b||0,p=t.l,m=t.d,h=t.m,g=t.n;if(!i||u&&!p)return s?new fB(0):n.subarray(0,t.b||0);s&&(n=new fB(i*3));var _=function(e){var t=n.length;if(e>t){var r=new fB(Math.max(t*2,e));r.set(n),n=r}};do{if(!p){u=IB(e,d,1);var v=IB(e,d+1,3);if(d+=3,!v){var y=RB(d)+4,b=e[y-4]|e[y-3]<<8,x=y+b;if(x>i){c&&tV(0);break}l&&_(f+b),n.set(e.subarray(y,Math.min(x,y+n.length-f)),f),t.b=f+=b,t.p=d=x*8,t.f=u;continue}if(v==1)p=MB,m=PB,h=9,g=5;else if(v==2){var S=IB(e,d,31)+257,C=IB(e,d+10,15)+4,w=S+IB(e,d+5,31)+1;d+=14;for(var T=new fB(w),E=new fB(19),ee=0;ee<C;++ee)E[_B[ee]]=IB(e,d+ee*3,7);d+=C*3;for(var te=FB(E),ne=(1<<te)-1,re=OB(E,te,1),ee=0;ee<w;){var D=re[IB(e,d,ne)];d+=D&15;var y=D>>4;if(y<16)T[ee++]=y;else{var O=0,ie=0;for(y==16?(ie=3+IB(e,d,3),d+=2,O=T[ee-1]):y==17?(ie=3+IB(e,d,7),d+=3):y==18&&(ie=11+IB(e,d,127),d+=7);ie--;)T[ee++]=O}}var ae=T.subarray(0,S),oe=T.subarray(S);h=FB(ae),g=FB(oe),p=OB(ae,h,1),m=OB(oe,g,1)}else tV(1);if(d>o){c&&tV(0);break}}l&&_(f+131072);for(var se=(1<<h)-1,ce=(1<<g)-1,le=d;;le=d){var O=p[LB(e,d)&se],k=O>>4;if((d+=O&15)>o){c&&tV(0);break}if(O||tV(2),k<256)n[f++]=k;else if(k==256){le=d,p=null;break}else{var ue=k-254;if(k>264){var ee=k-257,de=hB[ee];ue=IB(e,d,(1<<de)-1)+bB[ee],d+=de}var fe=m[LB(e,d)&ce],pe=fe>>4;fe||tV(3),d+=fe&15;var oe=CB[pe];if(pe>3){var de=gB[pe];oe+=LB(e,d)&(1<<de)-1,d+=de}if(d>o){c&&tV(0);break}l&&_(f+131072);var me=f+ue;if(f<oe){var he=a-oe,ge=Math.min(oe,me);for(he+f<0&&tV(3);f<ge;++f)n[f]=r[he+f]}for(;f<me;++f)n[f]=n[f-oe]}}t.l=p,t.p=le,t.b=f,t.f=u,p&&(u=1,t.m=h,t.d=m,t.n=g)}while(!u&&(l||f<n.length));return f!=n.length&&s?zB(n,0,f):n.subarray(0,f)},rV=function(e,t,n){n<<=t&7;var r=t/8|0;e[r]|=n,e[r+1]|=n>>8},iV=function(e,t,n){n<<=t&7;var r=t/8|0;e[r]|=n,e[r+1]|=n>>8,e[r+2]|=n>>16},aV=function(e,t){for(var n=[],r=0;r<e.length;++r)e[r]&&n.push({s:r,f:e[r]});var i=n.length,a=n.slice();if(i<=1){var o=i&&n[0].s,s=new fB(o+1);return s[o]=1,{t:s,l:1}}n.sort(function(e,t){return e.f-t.f}),n.push({s:-1,f:25001});var c=n[0],l=n[1],u=0,d=1,f=2;for(n[0]={s:-1,f:c.f+l.f,l:c,r:l};d!=i-1;)c=n[n[u].f<n[f].f?u++:f++],l=n[u!=d&&n[u].f<n[f].f?u++:f++],n[d++]={s:-1,f:c.f+l.f,l:c,r:l};for(var p=a[0].s,r=1;r<i;++r)a[r].s>p&&(p=a[r].s);var m=new pB(p+1),h=oV(n[d-1],m,0);if(h>t){var r=0,g=0,_=h-t,v=1<<_;for(a.sort(function(e,t){return m[t.s]-m[e.s]||e.f-t.f});r<i;++r){var y=a[r].s;if(m[y]>t)g+=v-(1<<h-m[y]),m[y]=t;else break}for(g>>=_;g>0;){var b=a[r].s;m[b]<t?g-=1<<t-m[b]++-1:++r}for(;r>=0&&g;--r){var x=a[r].s;m[x]==t&&(--m[x],++g)}h=t}return{t:new fB(m),l:h}},oV=function(e,t,n){return e.s==-1?Math.max(oV(e.l,t,n+1),oV(e.r,t,n+1)):t[e.s]=n},sV=function(e){for(var t=e.length;t&&!e[--t];);for(var n=new pB(++t),r=0,i=e[0],a=1,o=function(e){n[r++]=e},s=1;s<=t;++s)if(e[s]==i&&s!=t)++a;else{if(!i&&a>2){for(;a>138;a-=138)o(32754);a>2&&(o(a>10?a-11<<5|28690:a-3<<5|12305),a=0)}else if(a>3){for(o(i),--a;a>6;a-=6)o(8304);a>2&&(o(a-3<<5|8208),a=0)}for(;a--;)o(i);a=1,i=e[s]}return{c:n.subarray(0,r),n:t}},cV=function(e,t){for(var n=0,r=0;r<t.length;++r)n+=e[r]*t[r];return n},lV=function(e,t,n){var r=n.length,i=RB(t+2);e[i]=r,e[i+1]=r>>8,e[i+2]=e[i]^255,e[i+3]=e[i+1]^255;for(var a=0;a<r;++a)e[i+a+4]=n[a];return(i+4+r)*8},uV=function(e,t,n,r,i,a,o,s,c,l,u){rV(t,u++,n),++i[256];for(var d=aV(i,15),f=d.t,p=d.l,m=aV(a,15),h=m.t,g=m.l,_=sV(f),v=_.c,y=_.n,b=sV(h),x=b.c,S=b.n,C=new pB(19),w=0;w<v.length;++w)++C[v[w]&31];for(var w=0;w<x.length;++w)++C[x[w]&31];for(var T=aV(C,7),E=T.t,ee=T.l,te=19;te>4&&!E[_B[te-1]];--te);var ne=l+5<<3,re=cV(i,kB)+cV(a,AB)+o,D=cV(i,f)+cV(a,h)+o+14+3*te+cV(C,E)+2*C[16]+3*C[17]+7*C[18];if(c>=0&&ne<=re&&ne<=D)return lV(t,u,e.subarray(c,c+l));var O,ie,ae,oe;if(rV(t,u,1+(D<re)),u+=2,D<re){O=OB(f,p,0),ie=f,ae=OB(h,g,0),oe=h;var se=OB(E,ee,0);rV(t,u,y-257),rV(t,u+5,S-1),rV(t,u+10,te-4),u+=14;for(var w=0;w<te;++w)rV(t,u+3*w,E[_B[w]]);u+=3*te;for(var ce=[v,x],le=0;le<2;++le)for(var k=ce[le],w=0;w<k.length;++w){var ue=k[w]&31;rV(t,u,se[ue]),u+=E[ue],ue>15&&(rV(t,u,k[w]>>5&127),u+=k[w]>>12)}}else O=jB,ie=kB,ae=NB,oe=AB;for(var w=0;w<s;++w){var de=r[w];if(de>255){var ue=de>>18&31;iV(t,u,O[ue+257]),u+=ie[ue+257],ue>7&&(rV(t,u,de>>23&31),u+=hB[ue]);var fe=de&31;iV(t,u,ae[fe]),u+=oe[fe],fe>3&&(iV(t,u,de>>5&8191),u+=gB[fe])}else iV(t,u,O[de]),u+=ie[de]}return iV(t,u,O[256]),u+ie[256]},dV=new mB([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),fV=new fB(0),pV=function(e,t,n,r,i,a){var o=a.z==null?e.length:a.z,s=new fB(r+o+5*(1+Math.ceil(o/7e3))+i),c=s.subarray(r,s.length-i),l=a.l,u=(a.r||0)&7,d=a.w||0;if(t){u&&(c[0]=a.r>>3);for(var f=dV[t-1],p=f>>13,m=f&8191,h=(1<<n)-1,g=a.p||new pB(32768),_=a.h||new pB(h+1),v=Math.ceil(n/3),y=2*v,b=function(t){return(e[t]^e[t+1]<<v^e[t+2]<<y)&h},x=new mB(25e3),S=new pB(288),C=new pB(32),w=0,T=0,E=a.i||0,ee=0,te=d;E+2<o;++E){var ne=b(E),re=E&32767,D=_[ne];if(g[re]=D,_[ne]=re,d<=E){var O=o-E;if((w>7e3||ee>24576)&&(O>423||!l)){u=uV(e,c,0,x,S,C,T,ee,te,E-te,u),ee=w=T=0,te=E;for(var ie=0;ie<286;++ie)S[ie]=0;for(var ie=0;ie<30;++ie)C[ie]=0}var ae=2,oe=0,se=m,ce=re-D&32767;if(O>2&&ne==b(E-ce))for(var le=Math.min(p,O)-1,k=Math.min(32767,E),ue=Math.min(258,O);ce<=k&&--se&&re!=D;){if(e[E+ae]==e[E+ae-ce]){for(var de=0;de<ue&&e[E+de]==e[E+de-ce];++de);if(de>ae){if(ae=de,oe=ce,de>le)break;for(var fe=Math.min(ce,de-2),pe=0,ie=0;ie<fe;++ie){var me=E-ce+ie&32767,he=me-g[me]&32767;he>pe&&(pe=he,D=me)}}}re=D,D=g[re],ce+=re-D&32767}if(oe){x[ee++]=268435456|xB[ae]<<18|wB[oe];var ge=xB[ae]&31,_e=wB[oe]&31;T+=hB[ge]+gB[_e],++S[257+ge],++C[_e],d=E+ae,++w}else x[ee++]=e[E],++S[e[E]]}}for(E=Math.max(E,d);E<o;++E)x[ee++]=e[E],++S[e[E]];u=uV(e,c,l,x,S,C,T,ee,te,E-te,u),l||(a.r=u&7|c[u/8|0]<<3,u-=7,a.h=_,a.p=g,a.i=E)}else{for(var ve=Math.max(o,d+l),E=d;E<ve;E+=65535){var A=E+65535;A>=o&&(c[u/8|0]=l,A=o),u=lV(c,u+1,e.subarray(E,A))}a.i=o}return zB(s,0,r+RB(u)+i)},mV=(function(){for(var e=new Int32Array(256),t=0;t<256;++t){for(var n=t,r=9;--r;)n=(n&1&&-306674912)^n>>>1;e[t]=n}return e})(),hV=function(){var e=-1;return{p:function(t){for(var n=e,r=0;r<t.length;++r)n=mV[n&255^t[r]]^n>>>8;e=n},d:function(){return~e}}},gV=function(e,t,n,r,i){if(!i&&(i={l:1},t.dictionary)){var a=t.dictionary.subarray(-32768),o=new fB(a.length+e.length);o.set(a),o.set(e,a.length),e=o,i.w=a.length}return pV(e,t.level==null?6:t.level,t.mem==null?i.l?Math.ceil(Math.max(8,Math.min(13,Math.log(e.length)))*1.5):20:12+t.mem,n,r,i)},_V=function(e,t){var n={};for(var r in e)n[r]=e[r];for(var r in t)n[r]=t[r];return n},vV=function(e,t){return e[t]|e[t+1]<<8},yV=function(e,t){return(e[t]|e[t+1]<<8|e[t+2]<<16|e[t+3]<<24)>>>0},bV=function(e,t){return yV(e,t)+yV(e,t+4)*4294967296},xV=function(e,t,n){for(;n;++t)e[t]=n,n>>>=8},SV=function(e,t,n){for(;n;++t)n-=e[t]=n%256,n/=256};function CV(e,t){return gV(e,t||{},0,0)}function wV(e,t){return nV(e,{i:2},t&&t.out,t&&t.dictionary)}var TV=function(e,t,n,r){for(var i in e){var a=e[i],o=t+i,s=r;Array.isArray(a)&&(s=_V(r,a[1]),a=a[0]),ArrayBuffer.isView(a)?n[o]=[a,s]:(n[o+=`/`]=[new fB(0),s],TV(a,o,n,r))}},EV=typeof TextEncoder<`u`&&new TextEncoder,DV=typeof TextDecoder<`u`&&new TextDecoder;try{DV.decode(fV,{stream:!0})}catch{}var OV=function(e){for(var t=``,n=0;;){var r=e[n++],i=(r>127)+(r>223)+(r>239);if(n+i>e.length)return{s:t,r:zB(e,n-1)};i?i==3?(r=((r&15)<<18|(e[n++]&63)<<12|(e[n++]&63)<<6|e[n++]&63)-65536,t+=String.fromCharCode(55296|r>>10,56320|r&1023)):i&1?t+=String.fromCharCode((r&31)<<6|e[n++]&63):t+=String.fromCharCode((r&15)<<12|(e[n++]&63)<<6|e[n++]&63):t+=String.fromCharCode(r)}};function kV(e,t){if(t){for(var n=new fB(e.length),r=0;r<e.length;++r)n[r]=e.charCodeAt(r);return n}if(EV)return EV.encode(e);for(var i=e.length,a=new fB(e.length+(e.length>>1)),o=0,s=function(e){a[o++]=e},r=0;r<i;++r){if(o+5>a.length){var c=new fB(o+8+(i-r<<1));c.set(a),a=c}var l=e.charCodeAt(r);l<128||t?s(l):(l<2048?s(192|l>>6):(l>55295&&l<57344?(l=65536+((l&1023)<<10)|e.charCodeAt(++r)&1023,s(240|l>>18),s(128|l>>12&63)):s(224|l>>12),s(128|l>>6&63)),s(128|l&63))}return zB(a,0,o)}function AV(e,t){if(t){for(var n=``,r=0;r<e.length;r+=16384)n+=String.fromCharCode.apply(null,e.subarray(r,r+16384));return n}if(DV)return DV.decode(e);var i=OV(e),a=i.s,n=i.r;return n.length&&tV(8),a}var jV=function(e,t){return t+30+vV(e,t+26)+vV(e,t+28)},MV=function(e,t,n){var r,i=vV(e,t+28),a=vV(e,t+30),o=function(e,t,n){return t?AV(e):n?n(e):AV(e,!0)}(e.subarray(t+46,t+46+i),vV(e,t+8)&2048,n),s=t+46+i,c=NV(e,s,a,yV(e,t+20),yV(e,t+24),yV(e,t+42)),l=c[0],u=c[1],d=c[2];return[vV(e,t+10),(r=yV(e,t+12),new Date((r>>25)+1980,(r>>21&15)-1,r>>16&31,r>>11&31,r>>5&63,(r&31)<<1)),l,u,o,s+a+vV(e,t+32),yV(e,t+38),d]},NV=function(e,t,n,r,i,a){var o=r==0xffffffff,s=i==0xffffffff,c=a==0xffffffff,l=t+n;if(o+s+c){for(;t+4<l;t+=4+vV(e,t+2))if(vV(e,t)==1)return[o?bV(e,t+4+8*s):r,s?bV(e,t+4):i,c?bV(e,t+4+8*(s+o)):a,1]}return[r,i,a,0]},PV=function(e){var t=0;if(e)for(var n in e){var r=e[n].length;t+=r+4}return t>65535&&tV(9),t},FV=function(e,t,n){return Math.max(e,t,n)>0xffffffff?n<0?20:28:0},IV=function(e,t,n,r,i,a,o,s){var c=r.length,l=s&&s.length,u=n.extra,d=n.size;u&&u[1]&&tV(9),xV(e,t,o>=0?33639248:67324752),t+=4,o>=0&&(e[t++]=20,e[t++]=n.os),e[t]=20,t+=2,e[t++]=n.flag<<1|(a<0&&8),e[t++]=i&&8,e[t++]=n.compression,e[t++]=n.compression>>8;var f=new Date(n.mtime==null?Date.now():n.mtime),p=f.getFullYear()-1980;if((p<0||p>119)&&tV(10),xV(e,t,p<<25|f.getMonth()+1<<21|f.getDate()<<16|f.getHours()<<11|f.getMinutes()<<5|f.getSeconds()>>1),t+=4,a>=0){var m=FV(d,a,o);if(m){var h=new fB(m-4);u=_V(u||{},{1:h}),SV(h,0,d),SV(h,8,a),o>=0&&(SV(h,16,o),o=0xffffffff),d=a=0xffffffff}xV(e,t,n.crc),xV(e,t+4,a),xV(e,t+8,d)}for(var g in xV(e,t+12,c),xV(e,t+14,PV(u)),t+=16,o>=0&&(xV(e,t,l),xV(e,t+6,n.attrs),xV(e,t+10,o),t+=14),e.set(r,t),t+=c,u){var _=u[g],v=_.length;xV(e,t,+g),xV(e,t+2,v),e.set(_,t+4),t+=4+v}return l&&(e.set(s,t),t+=l),t},LV=function(e,t){return e>65535||t>0xffffffff?98:22},RV=function(e,t,n,r,i,a){(r>65535||a>0xffffffff)&&(xV(e,t,0x6064b50),e[t+4]=44,e[t+12]=e[t+14]=45,SV(e,t+24,r),SV(e,t+32,r),SV(e,t+40,i),SV(e,t+48,a),xV(e,t+56,0x7064b50),SV(e,t+64,t+n),e[t+72]=1,r=65535,i=a=0xffffffff,t+=76),xV(e,t,0x6054b50),xV(e,t+8,r),xV(e,t+10,r),xV(e,t+12,i),xV(e,t+16,a)};function zV(e,t){for(var n=Object.create(null),r=e.length,i=r-22;yV(e,i)!=0x6054b50;--i)(i<0||r-i>65558)&&tV(13);var a=vV(e,i+8),o=yV(e,i+16);if(yV(e,i-20)==0x7064b50){var s=bV(e,i-12);yV(e,s)==0x6064b50&&(a=yV(e,s+32),o=bV(e,s+48))}if(!a)return n;for(var c=t&&t.filter,l=t&&t.filenameDecoder,u=0;u<a;++u){var d=MV(e,o,l),f=d[0],p=d[1],m=d[2],h=d[3],g=d[4],_=d[5],v=d[6],y=jV(e,d[7]);((o=_)>r||y+m>r||f==8&&h>m*1032)&&tV(13),(!c||c({name:g,compression:f,mtime:p,attrs:v,size:m,originalSize:h}))&&(f?f==8?n[g]=wV(e.subarray(y,y+m),{out:new fB(h)}):tV(14,`unknown compression type `+f):n[g]=zB(e,y,y+m))}return n}function eH(e){let t;try{t=zV(e,{filter:({name:e})=>rz(e)&&!e.startsWith(`__MACOSX/`)})}catch{throw new tz(e=>e.unreadableZip)}let n=new Map(Object.entries(t).map(([e,t])=>[iz(e),function(e,t){try{return new TextDecoder(`utf-8`,{fatal:!0}).decode(t).replace(/\r\n?/g,`
+`)}catch{throw new tz(t=>t.notText(e))}}(e,t)]));if(n.size===0)throw new tz(e=>e.emptyZip);return n}function tH({check:e,start:t,count:n}){let r=ez();return Y.jsx(`div`,{className:`d-flex gap-3`,role:`status`,children:e?Y.jsxs(Y.Fragment,{children:[e.result.ok?Y.jsxs(`span`,{className:`text-success text-nowrap`,children:[`✓ `,r.noErrors]}):Y.jsxs(`span`,{className:`text-danger text-nowrap`,children:[`✗ `,r.errors(e.result.diagnostics.length,n)]}),Y.jsxs(`span`,{className:`text-body-secondary`,children:[r.checkedFrom(e.entry),t!==void 0&&e.entry!==t&&r.unusedEntry(t)]})]}):Y.jsx(`span`,{className:`text-body-secondary`,children:r.checking})})}x.createRoot(document.getElementById(`root`)).render(Y.jsx(y.StrictMode,{children:Y.jsx(function(){let{files:e,start:t,saved:n}=y.useSyncExternalStore(cB,()=>nB),r=function(e,t){let n=e.get(lz);return n===void 0?t:ga(lz,n)}(e,t),[i,a]=sB(`open`,`entry.mmv3.md`),[o,s]=y.useState({}),[c,l]=y.useState([]),u=y.useRef(0),[d,f]=y.useState(),p=y.useRef(null),[m,h]=sB(`language`,`en`),g=function(e){let t=y.useSyncExternalStore(yh,()=>navigator.language),n=e===`zh`||e===`system`&&/^zh\b/i.test(t)?`zh`:`en`;return y.useLayoutEffect(()=>{document.documentElement.lang=n===`zh`?`zh-Hant`:`en`},[n]),n}(m),_=zR[g],[v,b]=sB(`theme`,`system`),x=function(e){let t=y.useSyncExternalStore(IR,()=>FR.matches),n=e===`dark`||e!==`light`&&t;return y.useLayoutEffect(()=>{document.documentElement.dataset.bsTheme=n?`dark`:`light`},[n]),n}(v),[S,C]=sB(`vim`,`1`),[w,T]=sB(`lock-ctrl-w`,`0`),[E,ee]=sB(`list`,`1`),te=y.useRef(null),ne=y.useRef(null),[re,D]=y.useState(),O=S===`1`&&w===`1`,ie=function(e){return y.useEffect(()=>{if(!e)return;let t=e=>{e.ctrlKey&&e.code===`KeyW`&&e.preventDefault()};return window.addEventListener(`keydown`,t),()=>{window.removeEventListener(`keydown`,t),document.fullscreenElement&&document.exitFullscreen()}},[e]),y.useSyncExternalStore(FN,()=>document.fullscreenElement!==null)}(O),ae=async()=>{await PN()||(T(`0`),D({title:_.cannotLock}))};y.useEffect(()=>{let e=e=>{e.ctrlKey&&e.key===`,`&&(e.preventDefault(),ne.current?.open?ne.current.close():ne.current?.showModal())};return window.addEventListener(`keydown`,e),()=>window.removeEventListener(`keydown`,e)},[]);let oe=y.useMemo(()=>function(e){let t={path:``,name:``,files:[],folders:[]},n=new Map([[``,t]]),r=e=>{let t=n.get(e);return t||(t={path:e,name:e.slice(e.lastIndexOf(`/`)+1),files:[],folders:[]},n.set(e,t),r(pz(e)).folders.push(t)),t};for(let t of e)r(pz(t)).files.push({path:t,name:t.slice(t.lastIndexOf(`/`)+1)});for(let e of n.values())e.files.sort((e,t)=>Aa(e.name,t.name)),e.folders.sort((e,t)=>Aa(e.name,t.name));return t}(e.keys()),[e]),se=e.get(i),ce=se===void 0?void 0:i,le=function(e,t,n){let[r,i]=y.useState(e);y.useEffect(()=>{let t=setTimeout(()=>i(e),300);return()=>clearTimeout(t)},[e]);let a=y.useMemo(()=>{let e=e=>r.get(e),n=new La;n.update(r.keys(),e);let i=new Map;return r=>Ra([r],n,e,()=>t,i).get(r)},[r,t]),o=n??t,s=y.useMemo(()=>o===void 0?void 0:a(o),[a,o]);return r===e?s:void 0}(e,r,ce),k=y.useMemo(()=>le?.result.diagnostics.filter(({file:e})=>e===ce)??[],[le,ce]),ue=y.useMemo(()=>{let e=new Map;for(let{file:t}of le?.result.diagnostics??[])e.set(t,(e.get(t)??0)+1);return e},[le]),de=({path:e,...t})=>{a(e),s(t),f(void 0)},fe=e=>{let t=e.path===ce&&e.cursor===u.current;ce!==void 0&&!t&&l([...c,{path:ce,cursor:u.current}]),de(e)},pe=c.findLastIndex(({path:t})=>e.has(t)),me=()=>pe!==-1&&(l(c.slice(0,pe)),de(c[pe]),!0),he=e=>{let t=le&&ce!==void 0&&function(e,t,n){let r=e.sources.get(t);if(r===void 0)return;let i=wa(t,r);return Fm(e,t,r,i.resolveInner(n,1))??Fm(e,t,r,i.resolveInner(n,-1))}(le,ce,e);return t?((t.path!==ce||t.origin.from!==t.selection.from)&&fe({path:t.path,cursor:t.selection.from}),!0):!1},ge=(t,n)=>{let r=e.get(t);if(r===void 0)return D({title:_.missingFile(t)});let i=function(e,t,n){let[,r]=/^L(\d+)$/.exec(n)??[];if(r)return t.split(`
+`).slice(0,Number(r)-1).reduce((e,t)=>e+t.length+1,0);let i;return wa(e,t).iterate({enter:({name:e,from:r,to:a,node:o})=>{e===`Name`&&o.parent?.name.endsWith(`Def`)&&`mmv3-${t.slice(r,a)}`===n&&(i??=r)}}),i}(t,r,n);(t!==ce||i!==void 0)&&fe({path:t,cursor:i??0})},_e=e=>{let t=_R(i,e);t?ge(t.path,t.anchor):/^https?:/i.test(e)&&window.open(e,`_blank`,`noopener`)},ve=y.useCallback(e=>oB(({files:t})=>({files:new Map(t).set(i,e)})),[i]),A=e=>t=>{try{e(t)}catch(e){if(!(e instanceof tz))throw e;return e.describe(_)}},ye=e=>D({title:_.newFile,help:_.newFileHelp,path:e&&`${e}/`,accept:_.create,onAccept:A(e=>{let t=iz(e);oB(({files:e})=>({files:function(e,t){if(e.has(t))throw new tz(e=>e.alreadyExists(t));return sz(e,new Map([[t,``]]))}(e,t)})),de({path:t})})}),be=(e,t)=>D({title:_.rename,help:_.renameHelp,path:e,accept:_.apply,onAccept:A(n=>{let r=t?nz(n):function(e,t){let n=iz(t,ja(e)[1]);if(ha(e)&&!ha(n))throw new tz(e=>e.settingsName);return n}(e,n);oB(({files:t,start:n})=>({files:function(e,t,n){let r=new Map;for(let[i,a]of e){let e=oz(i,t,n);if(r.has(e))throw new tz(t=>t.alreadyExists(e));r.set(e,ha(i)?cz(i,a,t,n):a)}return fz(r)}(t,e,r),start:n&&oz(n,e,r)})),de({path:oz(i,e,r)})})}),xe=(t,n)=>{let r=[...e.keys()].filter(e=>az(e,t)).length;D({title:n?_.removeFolder(t,r):_.removeFile(t),help:_.removeHelp,accept:_.remove,isDanger:!0,onAccept:()=>oB(({files:e,start:n})=>({files:function(e,t){return new Map([...e].filter(([e])=>!az(e,t)))}(e,t),start:n&&az(n,t)?void 0:n}))})},Se=t=>{if(t===r)e.has(`book.settings.json`)?de({path:lz}):oB(()=>({start:void 0}));else try{oB(({files:e})=>({files:uz(e,t),start:void 0}))}catch(e){if(!(e instanceof tz))throw e;D({title:_.entryNotSet,help:e.describe(_)})}},Ce=()=>{let t=URL.createObjectURL(new Blob([function(e){return function(e,t){t||={};var n=Object.create(null),r=[];TV(e,``,n,t);var i=0,a=0;for(var o in n){var s=n[o],c=s[0],l=s[1],u=l.level==0?0:8,d=kV(o),f=d.length,p=l.comment,m=p&&kV(p),h=m?m.length:0,g=PV(l.extra);f>65535&&tV(11),h>65535&&tV(15);var _=u?CV(c,l):c,v=_.length,y=hV();y.p(c),r.push(_V(l,{size:c.length,crc:y.d(),c:_,f:d,m,u:f!=o.length||m&&p.length!=h,o:i,compression:u}));var b=30+f+g+FV(c.length,v,-1)+v;a+=b+46+f+g+FV(c.length,v,i)+h,i+=b}for(var x=new fB(a+LV(r.length,i)),S=i,C=a-i,w=0;w<r.length;++w){var d=r[w];x.set(d.c,IV(x,d.o,d,d.f,d.u,d.c.length,-1)),i=IV(x,i,d,d.f,d.u,d.c.length,d.o,d.m)}return RV(x,i,0,r.length,C,S),x}(Object.fromEntries([...e].map(([e,t])=>[e,kV(t)])))}(e)],{type:`application/zip`}));Object.assign(document.createElement(`a`),{href:t,download:`mmv3.zip`}).click(),URL.revokeObjectURL(t)},we=async t=>{try{let n=eH(new Uint8Array(await t.arrayBuffer()));sz(e,n);let r=()=>oB(({files:e})=>({files:sz(e,n)})),i=[...n].filter(([t,n])=>e.has(t)&&e.get(t)!==n);if(i.length===0)return r();D({title:_.replaceFiles(i.length),help:`${_.replaceHelp}
 ${i.slice(0,10).map(([e])=>e).join(`
 `)}${i.length>10?`
-…`:``}`,accept:_.replace,isDanger:!0,onAccept:r})}catch(e){if(!(e instanceof tz))throw e;D({title:_.notImported,help:e.describe(_)})}};return Y.jsx(_h,{value:g,children:Y.jsxs(`div`,{className:`vh-100 d-flex flex-column`,children:[Y.jsxs(`header`,{className:`d-flex align-items-center gap-2 px-3 py-2 border-bottom`,children:[Y.jsx(`h1`,{className:`h5 mb-0`,children:`mmv3 playground`}),pe!==-1&&Y.jsx(`button`,{className:`btn btn-sm btn-outline-secondary`,onClick:me,title:`${_.backTo(c[pe].path)}${S===`1`?` (Ctrl+O)`:``}`,children:_.back}),Y.jsx(`span`,{className:`me-auto`}),O&&!ie&&Y.jsx(`button`,{className:`btn btn-sm btn-warning`,title:_.notLockedHelp,onClick:()=>void ae(),children:_.notLocked}),Y.jsx(`button`,{className:`btn btn-sm btn-outline-secondary`,onClick:()=>te.current?.click(),children:_.importZip}),Y.jsx(`button`,{className:`btn btn-sm btn-outline-secondary`,onClick:Ce,disabled:e.size===0,children:_.exportZip}),Y.jsxs(`button`,{className:`btn btn-sm btn-outline-secondary`,title:`Ctrl+,`,onClick:()=>ne.current?.showModal(),children:[`⚙ `,_.settings]}),Y.jsx(`input`,{ref:te,type:`file`,accept:`.zip`,hidden:!0,onChange:({target:e})=>{e.files?.[0]&&we(e.files[0]),e.value=``}})]}),Y.jsx(MR,{ref:ne,language:m,theme:v,vimMode:S===`1`,lockCtrlW:w===`1`,onLanguage:h,onTheme:b,onVimMode:e=>C(e?`1`:`0`),onLockCtrlW:e=>{T(e?`1`:`0`),e&&ae()}}),re&&Y.jsx(yR,{...re,onClose:()=>D(void 0)}),!n&&Y.jsx(`div`,{className:`alert alert-danger rounded-0 mb-0 py-2`,role:`alert`,children:_.notSaved}),Y.jsxs(`div`,{className:`d-flex flex-grow-1 overflow-hidden`,children:[Y.jsxs(`nav`,{className:`sidebar border-end overflow-auto p-2`,"aria-label":_.files,children:[Y.jsxs(`button`,{className:`btn btn-sm btn-primary w-100 mb-2`,onClick:()=>ye(``),children:[`+ `,_.newFile]}),Y.jsx(mz,{folder:oe,current:ce,start:r,hasSettings:e.has(lz),errors:ue,onOpen:e=>de({path:e}),onCreate:ye,onRename:be,onDelete:xe,onStart:Se})]}),Y.jsx(`main`,{className:`pane d-flex flex-column`,children:ce===void 0||se===void 0?Y.jsx(`p`,{className:`m-auto text-body-secondary`,children:_.noFileOpen}):Y.jsxs(Y.Fragment,{children:[Y.jsx(`div`,{className:`flex-grow-1 overflow-hidden`,children:Y.jsx(jN,{ref:p,path:ce,content:se,check:le,diagnostics:k,target:o,dark:x,vimEnabled:S===`1`,onChange:ve,goToDefinition:he,followLink:_e,goBack:me,onCursor:(e,t)=>{u.current=e,f(t)}},ce)}),Y.jsxs(`footer`,{className:`d-flex gap-3 px-3 py-1 border-top small`,children:[Y.jsx(EV,{check:le,start:r,count:k.length}),Ma(ce)&&Y.jsx(`button`,{className:`btn btn-sm btn-link p-0 border-0 ms-auto text-decoration-none text-nowrap`,title:`Alt+Enter`,onClick:()=>p.current?.insertBlock(),children:_.newBlock})]})]})}),ce!==void 0&&Y.jsxs(`div`,{className:`pane border-start d-flex flex-column`,children:[Y.jsx(`section`,{className:`preview-pane p-3`,"aria-label":_.preview,children:Y.jsx(jR,{check:le,path:ce,line:d,dark:x,onOpen:ge},ce)}),Y.jsx(Dh,{check:le,file:ce,isOpen:E===`1`,onToggle:e=>ee(e?`1`:`0`),onOpen:(e,t)=>fe({path:e,cursor:t})})]})]})]})})},{})}));
+…`:``}`,accept:_.replace,isDanger:!0,onAccept:r})}catch(e){if(!(e instanceof tz))throw e;D({title:_.notImported,help:e.describe(_)})}};return Y.jsx(_h,{value:g,children:Y.jsxs(`div`,{className:`vh-100 d-flex flex-column`,children:[Y.jsxs(`header`,{className:`d-flex align-items-center gap-2 px-3 py-2 border-bottom`,children:[Y.jsx(`h1`,{className:`h5 mb-0`,children:`mmv3 playground`}),pe!==-1&&Y.jsx(`button`,{className:`btn btn-sm btn-outline-secondary`,onClick:me,title:`${_.backTo(c[pe].path)}${S===`1`?` (Ctrl+O)`:``}`,children:_.back}),Y.jsx(`span`,{className:`me-auto`}),O&&!ie&&Y.jsx(`button`,{className:`btn btn-sm btn-warning`,title:_.notLockedHelp,onClick:()=>void ae(),children:_.notLocked}),Y.jsx(`button`,{className:`btn btn-sm btn-outline-secondary`,onClick:()=>te.current?.click(),children:_.importZip}),Y.jsx(`button`,{className:`btn btn-sm btn-outline-secondary`,onClick:Ce,disabled:e.size===0,children:_.exportZip}),Y.jsxs(`button`,{className:`btn btn-sm btn-outline-secondary`,title:`Ctrl+,`,onClick:()=>ne.current?.showModal(),children:[`⚙ `,_.settings]}),Y.jsx(`input`,{ref:te,type:`file`,accept:`.zip`,hidden:!0,onChange:({target:e})=>{e.files?.[0]&&we(e.files[0]),e.value=``}})]}),Y.jsx(MR,{ref:ne,language:m,theme:v,vimMode:S===`1`,lockCtrlW:w===`1`,onLanguage:h,onTheme:b,onVimMode:e=>C(e?`1`:`0`),onLockCtrlW:e=>{T(e?`1`:`0`),e&&ae()}}),re&&Y.jsx(yR,{...re,onClose:()=>D(void 0)}),!n&&Y.jsx(`div`,{className:`alert alert-danger rounded-0 mb-0 py-2`,role:`alert`,children:_.notSaved}),Y.jsxs(`div`,{className:`d-flex flex-grow-1 overflow-hidden`,children:[Y.jsxs(`nav`,{className:`sidebar border-end overflow-auto p-2`,"aria-label":_.files,children:[Y.jsxs(`button`,{className:`btn btn-sm btn-primary w-100 mb-2`,onClick:()=>ye(``),children:[`+ `,_.newFile]}),Y.jsx(mz,{folder:oe,current:ce,start:r,hasSettings:e.has(lz),errors:ue,onOpen:e=>de({path:e}),onCreate:ye,onRename:be,onDelete:xe,onStart:Se})]}),Y.jsx(`main`,{className:`pane d-flex flex-column`,children:ce===void 0||se===void 0?Y.jsx(`p`,{className:`m-auto text-body-secondary`,children:_.noFileOpen}):Y.jsxs(Y.Fragment,{children:[Y.jsx(`div`,{className:`flex-grow-1 overflow-hidden`,children:Y.jsx(jN,{ref:p,path:ce,content:se,check:le,diagnostics:k,target:o,dark:x,vimEnabled:S===`1`,onChange:ve,goToDefinition:he,followLink:_e,goBack:me,onCursor:(e,t)=>{u.current=e,f(t)}},ce)}),Y.jsxs(`footer`,{className:`d-flex gap-3 px-3 py-1 border-top small`,children:[Y.jsx(tH,{check:le,start:r,count:k.length}),Ma(ce)&&Y.jsx(`button`,{className:`btn btn-sm btn-link p-0 border-0 ms-auto text-decoration-none text-nowrap`,title:`Alt+Enter`,onClick:()=>p.current?.insertBlock(),children:_.newBlock})]})]})}),ce!==void 0&&Y.jsxs(`div`,{className:`pane border-start d-flex flex-column`,children:[Y.jsx(`section`,{className:`preview-pane p-3`,"aria-label":_.preview,children:Y.jsx(jR,{check:le,path:ce,line:d,dark:x,onOpen:ge},ce)}),Y.jsx(Dh,{check:le,file:ce,isOpen:E===`1`,onToggle:e=>ee(e?`1`:`0`),onOpen:(e,t)=>fe({path:e,cursor:t})})]})]})]})})},{})}));
